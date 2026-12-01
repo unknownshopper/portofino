@@ -49,7 +49,8 @@
   .filtros button.on { background:var(--ink); color:var(--paper); border-color:var(--ink); }
   .q .del { color:#8a4a3a; border-color:rgba(138,74,58,.35); margin-left:auto; }
   .tools { display:flex; gap:8px; }
-  .tools button { font-size:.74rem; padding:7px 12px; border-radius:6px; border:1px solid rgba(22,24,26,.2); background:#fff; }
+  .tools button, .tools a { font-size:.74rem; padding:7px 12px; border-radius:6px; border:1px solid rgba(22,24,26,.2); background:#fff; }
+  .tools a { color:var(--ink); text-decoration:none; }
   .count { color:var(--accent); font-size:.8rem; }
   .tbl { width:100%; border-collapse:collapse; margin:8px 0 4px; }
   .tbl th { font-size:.62rem; letter-spacing:.14em; text-transform:uppercase; color:var(--accent); font-weight:600; text-align:left; padding:4px 8px 6px 0; border-bottom:1px solid rgba(22,24,26,.12); }
@@ -121,6 +122,7 @@
     <div class="brand">PORTOFINO <span>· cotizaciones</span></div>
     <div class="tools" id="tools" style="display:none">
       <span class="count" id="count"></span>
+      <a href="https://business.facebook.com/latest/inbox/all?business_id=30488305420403" target="_blank" rel="noopener">Bandeja Meta →</a>
       <button id="salir">Salir</button>
     </div>
   </div>
