@@ -3,7 +3,10 @@
 // (1124678623449829 vivía en otra cuenta; 2341118113407438 es dataset de app, no de web)
 const META_PIXEL_ID = '1894573585321138';
 
-if (META_PIXEL_ID) {
+// solo producción — localhost y el mirror de github.io no cuentan como tráfico real
+const ES_PROD = /(^|\.)portofino\.com\.mx$/.test(location.hostname);
+
+if (META_PIXEL_ID && ES_PROD) {
   !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
   n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
   n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
