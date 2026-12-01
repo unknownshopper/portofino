@@ -242,15 +242,15 @@ async function cargar(){
 }
 
 function poblarCanales(){
-  const vals = [...new Set(REGS.map(r=>r.q.canal).filter(Boolean))].sort();
-  document.getElementById('fcanal').innerHTML = '<option value="todos">Todos los canales</option>' +
+  const vals = [...new Set(REGS.map(r=>r.q.origen || r.q.canal || 'web'))].sort();
+  document.getElementById('fcanal').innerHTML = '<option value="todos">Todos los orígenes</option>' +
     vals.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');
 }
 
 function pasaFiltro(reg){
   const q = reg.q;
   if (F.estado!=='todas' && estDe(q)!==F.estado) return false;
-  if (F.canal!=='todos' && (q.canal||'')!==F.canal) return false;
+  if (F.canal!=='todos' && (q.origen || q.canal || 'web')!==F.canal) return false;
   if (F.texto){
     const hay = norm([q.nombre,q.telefono,q.correo,q.ciudad,q.mensaje,q.canal,q.origen,q.avisos?'avisos whatsapp':'',
       ...(q.productos||[]).map(p=>p.nombre)].join(' '));
