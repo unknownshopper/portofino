@@ -1214,12 +1214,10 @@ function pintarLabPick(){
     const im = document.createElement('img');
     im.src = f; im.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block';
     d.appendChild(im);
-    if (on){
-      const t = document.createElement('span');
-      t.textContent = 'SLAB';
-      t.style.cssText = 'position:absolute;left:0;right:0;bottom:0;background:rgba(12,14,16,.78);color:#fff;font-size:.48rem;letter-spacing:.14em;text-align:center;padding:2px 0';
-      d.appendChild(t);
-    }
+    const t = document.createElement('span');
+    t.textContent = on ? 'SLAB' : 'PROY';
+    t.style.cssText = `position:absolute;left:0;right:0;bottom:0;background:${on?'rgba(12,14,16,.78)':'rgba(255,255,255,.85)'};color:${on?'#fff':'#16181b'};font-size:.48rem;letter-spacing:.14em;text-align:center;padding:2px 0`;
+    d.appendChild(t);
     d.onclick = ()=>{ on ? labSlabSel.delete(i) : labSlabSel.add(i); previewLab(); };
     box.appendChild(d);
   });
