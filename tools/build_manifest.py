@@ -184,8 +184,10 @@ def main():
 
     data, report = [], []
     for rubro_dir in sorted(subs, key=natural_key):
-        rslug = slug(rubro_dir.name)
-        rubro = rubro_dir.name.strip().upper().lstrip('0123456789.-_ ').strip() or rslug.upper()
+        # "DEKTON by COSENTINO" → rubro DEKTON: el sufijo de marca no genera categoría aparte
+        rname = re.sub(r'\s*by\s+cosentino\s*$', '', rubro_dir.name, flags=re.I).strip() or rubro_dir.name
+        rslug = slug(rname)
+        rubro = rname.strip().upper().lstrip('0123456789.-_ ').strip() or rslug.upper()
         proyectos = []
         i = 0
         for prod_dir in sorted((d for d in rubro_dir.iterdir()
