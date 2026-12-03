@@ -82,6 +82,7 @@
 
   <div class="cap" style="margin:8px 0 0">
     <div class="row" style="align-items:center">
+      <input id="prodQ" type="search" placeholder="Filtrar productos…" style="font:inherit;font-size:.82rem;padding:9px 12px;border:1px solid rgba(22,24,26,.2);border-radius:6px;width:160px">
       <select id="prodSel" style="font:inherit;font-size:.82rem;padding:9px 12px;border:1px solid rgba(22,24,26,.2);border-radius:6px;background:#fff;min-width:280px"></select>
       <select id="prTpl" style="font:inherit;font-size:.82rem;padding:9px 12px;border:1px solid rgba(22,24,26,.2);border-radius:6px;background:#fff">
         <option value="1">Template 1 — foto + texto</option>
@@ -157,10 +158,13 @@
     <div class="kick">Modo lab — serie: mismo slab, un proyecto por imagen</div>
     <div class="row" style="align-items:center">
       <button class="pri" id="dlLab">Descargar serie</button>
+      <button class="pri" id="dlLabStory">Descargar serie historia</button>
       <button id="viewLab">Vista previa grande</button>
       <span id="labInfo" style="font-size:.72rem;color:var(--accent)"></span>
     </div>
+    <div id="labPick" style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;align-items:center"></div>
     <div id="labPrev" style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap"></div>
+    <div id="labPrevS" style="display:flex;gap:10px;margin-top:8px;flex-wrap:wrap"></div>
   </div>
 
   <div class="cap">
@@ -208,6 +212,8 @@ const PRODS = PORTOFINO_DATA.flatMap(r =>
   r.proyectos.map(p => ({ nombre:p.nombre, rubro:r.rubro, slug:r.slug, fotos:p.fotos })));
 const slugTxt = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const prodSel = document.getElementById('prodSel');
+const prodQ = document.getElementById('prodQ');
+const norm = s => (s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
 PRODS.forEach((p,i)=>{
   const o = document.createElement('option');
   o.value = i; o.textContent = `${p.nombre} — ${p.rubro}`;
@@ -229,9 +235,22 @@ function unmarkPub(p){
   localStorage.setItem(PUB_KEY, JSON.stringify(m));
   refreshSels(); pintarPubInfo();
 }
-function refreshSels(){
-  const m = pubMap();
-  [...prodSel.options].forEach((o,i)=>{ o.textContent = `${pubTag(PRODS[i],m)}${PRODS[i].nombre} — ${PRODS[i].rubro}`; });
+function fillProdSel(keep){
+  const m = pubMap(), q = norm(prodQ.value), prev = +prodSel.value;
+  prodSel.innerHTML = '';
+  PRODS.forEach((p,i)=>{
+    if (q && !norm(`${p.nombre} ${p.rubro}`).includes(q)) return;
+    const o = document.createElement('option');
+    o.value = i; o.textContent = `${pubTag(p,m)}${p.nombre} — ${p.rubro}`;
+    prodSel.appendChild(o);
+  });
+  if (keep && [...prodSel.options].some(o=>+o.value===prev)) prodSel.value = String(prev);
+}
+function refreshSels(){ fillProdSel(true); }
+prodQ.oninput = ()=>{
+  const prev = +prodSel.value;
+  fillProdSel(true);
+  if (+prodSel.value !== prev) prodSel.onchange(); // la selección quedó fuera del filtro — salta al primer match
 }
 function pintarPubInfo(){
   const el = document.getElementById('pubInfo');
@@ -1154,37 +1173,88 @@ async function previewCard(){
   pintarPubInfo();
 }
 
-// ── modo lab: serie — el slab queda fijo y rota una foto de proyecto por imagen ──
-const labSerie = p => {
-  const slab = p.fotos.length > 1 ? p.fotos[p.fotos.length-1] : null;
-  const proys = slab ? p.fotos.slice(0,-1) : p.fotos.slice(0,1);
-  const vars = proys.map(proy => ({...p, fotos: slab ? [proy,slab] : [proy]}));
-  // T5 no usa foto de proyecto — la serie saldría idéntica, basta una
-  return document.getElementById('prTpl').value === '5' ? vars.slice(0,1) : vars;
+// ── modo lab: serie — slab(s) marcadas a mano × una foto de proyecto por imagen ──
+let labSlabSel = new Set(); // índices de fotos marcadas como slab — se reinicia por producto
+// variantes: por cada slab elegido, una imagen por foto de proyecto (las no marcadas)
+const labVars = p => {
+  const tpl = document.getElementById('prTpl').value;
+  const slabs = [...labSlabSel].sort((a,b)=>a-b).filter(i => i < p.fotos.length);
+  const proys = p.fotos.map((f,i)=>i).filter(i => !labSlabSel.has(i));
+  const vars = [];
+  slabs.forEach(s => {
+    // T5 no usa foto de proyecto — una por slab basta; sin proyectos, el slab sola
+    if (tpl === '5' || !proys.length) vars.push({...p, fotos:[p.fotos[s]]});
+    else proys.forEach(j => vars.push({...p, fotos:[p.fotos[j], p.fotos[s]]}));
+  });
+  return { vars, nSlab: slabs.length, nProy: proys.length };
 };
-let labCanvas = [];
+function pintarLabPick(){
+  const p = curP(); if (!p) return;
+  if (!labSlabSel.size) labSlabSel = new Set([p.fotos.length-1]); // convención: última = slab
+  const box = document.getElementById('labPick'); box.innerHTML = '';
+  const hint = document.createElement('span');
+  hint.style.cssText = 'font-size:.66rem;color:var(--accent);margin-right:4px';
+  hint.textContent = 'marca la(s) lámina(s):';
+  box.appendChild(hint);
+  p.fotos.forEach((f,i)=>{
+    const on = labSlabSel.has(i);
+    const d = document.createElement('div');
+    d.style.cssText = `position:relative;width:54px;height:54px;border-radius:8px;overflow:hidden;cursor:pointer;flex:none;outline:2px solid ${on?'#16181b':'rgba(22,24,26,.15)'};opacity:${on?1:.55}`;
+    d.title = on ? 'es slab — clic para pasar a proyecto' : 'es proyecto — clic para usar como slab';
+    const im = document.createElement('img');
+    im.src = f; im.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block';
+    d.appendChild(im);
+    if (on){
+      const t = document.createElement('span');
+      t.textContent = 'SLAB';
+      t.style.cssText = 'position:absolute;left:0;right:0;bottom:0;background:rgba(12,14,16,.78);color:#fff;font-size:.48rem;letter-spacing:.14em;text-align:center;padding:2px 0';
+      d.appendChild(t);
+    }
+    d.onclick = ()=>{ on ? labSlabSel.delete(i) : labSlabSel.add(i); previewLab(); };
+    box.appendChild(d);
+  });
+}
+let labCanvas = [], labStoryCanvas = [], labToken = 0;
 async function previewLab(){
   const p = curP(); if (!p) return;
   const tpl = document.getElementById('prTpl').value;
-  const vars = labSerie(p);
-  document.getElementById('labInfo').textContent = vars.length > 1
-    ? `${vars.length} imágenes — mismo slab, proyecto distinto` : '1 imagen — sin serie';
+  pintarLabPick();
+  const { vars, nSlab, nProy } = labVars(p);
+  document.getElementById('labInfo').textContent = !vars.length
+    ? 'marca al menos una lámina' : vars.length > 1
+    ? `${nSlab} slab × ${nProy} proyecto${nProy!==1?'s':''} = ${vars.length} imágenes` : '1 imagen — sin serie';
+  const t = ++labToken;
   const box = document.getElementById('labPrev'); box.innerHTML = '';
-  labCanvas = [];
+  const boxS = document.getElementById('labPrevS'); boxS.innerHTML = '';
+  labCanvas = []; labStoryCanvas = [];
   for (const v of vars){
     const c = await renderCard(v, tpl);
+    if (t !== labToken) return;
     labCanvas.push(c);
     const im = document.createElement('img');
     im.src = c.toDataURL('image/png');
     im.style.cssText = 'width:150px;border:1px solid rgba(22,24,26,.12);border-radius:8px';
     box.appendChild(im);
   }
+  // historias en segundo plano — no bloquean la tira de posts
+  (async()=>{
+    for (const v of vars){
+      const c = await renderCardStory(v, tpl);
+      if (t !== labToken) return;
+      labStoryCanvas.push(c);
+      const im = document.createElement('img');
+      im.src = c.toDataURL('image/png');
+      im.style.cssText = 'width:85px;border:1px solid rgba(22,24,26,.12);border-radius:8px';
+      boxS.appendChild(im);
+    }
+  })();
 }
 
 // ── wiring ──
 prodSel.onchange = ()=>{
   const p = curP(); if (!p) return;
   document.getElementById('prDet').value = rubroDet(p.rubro);
+  labSlabSel = new Set(); // default: última foto = slab
   pintarSwap(); pintarZoom();
   previewCard(); previewPromo(); previewLab();
 };
@@ -1194,6 +1264,7 @@ document.getElementById('swapFotos').onclick = e => {
   const s = swapMap(), k = pubKey(p);
   s.has(k) ? s.delete(k) : s.add(k);
   localStorage.setItem(SWAP_KEY, JSON.stringify([...s]));
+  labSlabSel = new Set();
   pintarSwap(); previewCard(); previewPromo(); previewLab();
 };
 const bumpZoom = d => {
@@ -1233,7 +1304,7 @@ document.getElementById('viewCard').onclick = async()=>{
 document.getElementById('dlLab').onclick = async()=>{
   const p = curP(); if (!p) return;
   const tpl = document.getElementById('prTpl').value;
-  const vars = labSerie(p);
+  const { vars } = labVars(p);
   for (let i=0;i<vars.length;i++){
     const c = labCanvas[i] || await renderCard(vars[i], tpl);
     const a = document.createElement('a');
@@ -1243,17 +1314,32 @@ document.getElementById('dlLab').onclick = async()=>{
   }
   markPub(p);
 };
+document.getElementById('dlLabStory').onclick = async()=>{
+  const p = curP(); if (!p) return;
+  const tpl = document.getElementById('prTpl').value;
+  const { vars } = labVars(p);
+  for (let i=0;i<vars.length;i++){
+    const c = labStoryCanvas[i] || await renderCardStory(vars[i], tpl);
+    const a = document.createElement('a');
+    a.download = `portofino-lab-historia-${slugTxt(p.nombre)}-${String(i+1).padStart(2,'0')}.png`;
+    a.href = c.toDataURL('image/png'); a.click();
+    await new Promise(r=>setTimeout(r,250));
+  }
+  markPub(p);
+};
 document.getElementById('viewLab').onclick = async()=>{
   const p = curP(); if (!p) return;
   const tpl = document.getElementById('prTpl').value;
-  const vars = labSerie(p);
-  const imgs = [];
+  const { vars } = labVars(p);
+  const imgs = [], imgsS = [];
   for (let i=0;i<vars.length;i++){
     const c = labCanvas[i] || await renderCard(vars[i], tpl);
     imgs.push(`<img src="${c.toDataURL('image/png')}" style="width:32%">`);
+    const cs = labStoryCanvas[i] || await renderCardStory(vars[i], tpl);
+    imgsS.push(`<img src="${cs.toDataURL('image/png')}" style="width:18%">`);
   }
   const w = window.open('','_blank');
-  w.document.write(`<div style="display:flex;gap:1%;flex-wrap:wrap">${imgs.join('')}</div>`);
+  w.document.write(`<div style="display:flex;gap:1%;flex-wrap:wrap">${imgs.join('')}</div><hr style="margin:24px 0"><div style="display:flex;gap:1%;flex-wrap:wrap">${imgsS.join('')}</div>`);
 };
 document.getElementById('dlPromo').onclick = async()=>{
   const v = promoVals();
