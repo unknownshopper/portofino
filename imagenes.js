@@ -175,15 +175,65 @@ const PORTOFINO_DATA = [
   "varios": []
  },
  {
-  "rubro": "DEKTON BY COSENTINO",
-  "slug": "dekton-by-cosentino",
-  "proyectos": [],
+  "rubro": "DEKTON",
+  "slug": "dekton",
+  "proyectos": [
+   {
+    "nombre": "CUBIERTA BLANCA",
+    "fotos": [
+     "img/thumbs/muestra-dekton-0.webp"
+    ],
+    "thumb": "img/thumbs/muestra-dekton-0.webp",
+    "muestra": true
+   },
+   {
+    "nombre": "LAURENT",
+    "fotos": [
+     "img/thumbs/muestra-dekton-1.webp"
+    ],
+    "thumb": "img/thumbs/muestra-dekton-1.webp",
+    "muestra": true
+   },
+   {
+    "nombre": "OPERA",
+    "fotos": [
+     "img/thumbs/muestra-dekton-2.webp"
+    ],
+    "thumb": "img/thumbs/muestra-dekton-2.webp",
+    "muestra": true
+   }
+  ],
   "varios": []
  },
  {
-  "rubro": "ECLOS BY COSENTINO",
-  "slug": "eclos-by-cosentino",
-  "proyectos": [],
+  "rubro": "ECLOS",
+  "slug": "eclos",
+  "proyectos": [
+   {
+    "nombre": "ÉCLOS MATE 01",
+    "fotos": [
+     "img/thumbs/muestra-eclos-0.webp"
+    ],
+    "thumb": "img/thumbs/muestra-eclos-0.webp",
+    "muestra": true
+   },
+   {
+    "nombre": "ÉCLOS MATE 02",
+    "fotos": [
+     "img/thumbs/muestra-eclos-1.webp"
+    ],
+    "thumb": "img/thumbs/muestra-eclos-1.webp",
+    "muestra": true
+   },
+   {
+    "nombre": "ÉCLOS MATE 03",
+    "fotos": [
+     "img/thumbs/muestra-eclos-2.webp"
+    ],
+    "thumb": "img/thumbs/muestra-eclos-2.webp",
+    "muestra": true
+   }
+  ],
   "varios": []
  },
  {
@@ -313,14 +363,6 @@ const PORTOFINO_DATA = [
      "img/thumbs/marmoles-4.webp"
     ],
     "thumb": "img/thumbs/marmoles-0.webp"
-   },
-   {
-    "nombre": "STATUARIETTO",
-    "fotos": [
-     "img/thumbs/muestra-marmoles-0.webp"
-    ],
-    "thumb": "img/thumbs/muestra-marmoles-0.webp",
-    "muestra": true
    }
   ],
   "varios": []
@@ -685,68 +727,6 @@ const PORTOFINO_DATA = [
      "img/thumbs/travertinos-5.webp"
     ],
     "thumb": "img/thumbs/travertinos-4.webp"
-   }
-  ],
-  "varios": []
- },
- {
-  "rubro": "DEKTON",
-  "slug": "dekton",
-  "proyectos": [
-   {
-    "nombre": "CUBIERTA BLANCA",
-    "fotos": [
-     "img/thumbs/muestra-dekton-0.webp"
-    ],
-    "thumb": "img/thumbs/muestra-dekton-0.webp",
-    "muestra": true
-   },
-   {
-    "nombre": "LAURENT",
-    "fotos": [
-     "img/thumbs/muestra-dekton-1.webp"
-    ],
-    "thumb": "img/thumbs/muestra-dekton-1.webp",
-    "muestra": true
-   },
-   {
-    "nombre": "OPERA",
-    "fotos": [
-     "img/thumbs/muestra-dekton-2.webp"
-    ],
-    "thumb": "img/thumbs/muestra-dekton-2.webp",
-    "muestra": true
-   }
-  ],
-  "varios": []
- },
- {
-  "rubro": "ECLOS",
-  "slug": "eclos",
-  "proyectos": [
-   {
-    "nombre": "ÉCLOS MATE 01",
-    "fotos": [
-     "img/thumbs/muestra-eclos-0.webp"
-    ],
-    "thumb": "img/thumbs/muestra-eclos-0.webp",
-    "muestra": true
-   },
-   {
-    "nombre": "ÉCLOS MATE 02",
-    "fotos": [
-     "img/thumbs/muestra-eclos-1.webp"
-    ],
-    "thumb": "img/thumbs/muestra-eclos-1.webp",
-    "muestra": true
-   },
-   {
-    "nombre": "ÉCLOS MATE 03",
-    "fotos": [
-     "img/thumbs/muestra-eclos-2.webp"
-    ],
-    "thumb": "img/thumbs/muestra-eclos-2.webp",
-    "muestra": true
    }
   ],
   "varios": []
