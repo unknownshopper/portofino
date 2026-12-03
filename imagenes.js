@@ -170,16 +170,6 @@ const PORTOFINO_DATA = [
      "img/thumbs/cuarzos-5.webp"
     ],
     "thumb": "img/thumbs/cuarzos-4.webp"
-   },
-   {
-    "nombre": "CAPS HORN CAPHM20M",
-    "fotos": [
-     "img/thumbs/cuarzos-6.webp",
-     "img/thumbs/cuarzos-7.webp",
-     "img/thumbs/cuarzos-8.webp",
-     "img/thumbs/cuarzos-9.webp"
-    ],
-    "thumb": "img/thumbs/cuarzos-6.webp"
    }
   ],
   "varios": []
@@ -330,14 +320,6 @@ const PORTOFINO_DATA = [
      "img/thumbs/muestra-marmoles-0.webp"
     ],
     "thumb": "img/thumbs/muestra-marmoles-0.webp",
-    "muestra": true
-   },
-   {
-    "nombre": "CARRARA BLANCO",
-    "fotos": [
-     "img/thumbs/muestra-marmoles-1.webp"
-    ],
-    "thumb": "img/thumbs/muestra-marmoles-1.webp",
     "muestra": true
    }
   ],
