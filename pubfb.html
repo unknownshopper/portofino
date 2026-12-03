@@ -153,6 +153,16 @@
     </div>
   </div>
 
+  <div class="cap" style="margin:8px 0 0">
+    <div class="kick">Modo lab — serie: mismo slab, un proyecto por imagen</div>
+    <div class="row" style="align-items:center">
+      <button class="pri" id="dlLab">Descargar serie</button>
+      <button id="viewLab">Vista previa grande</button>
+      <span id="labInfo" style="font-size:.72rem;color:var(--accent)"></span>
+    </div>
+    <div id="labPrev" style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap"></div>
+  </div>
+
   <div class="cap">
     <div class="kick">Caption de la publicación</div>
     <textarea id="cap"></textarea>
@@ -1144,12 +1154,39 @@ async function previewCard(){
   pintarPubInfo();
 }
 
+// ── modo lab: serie — el slab queda fijo y rota una foto de proyecto por imagen ──
+const labSerie = p => {
+  const slab = p.fotos.length > 1 ? p.fotos[p.fotos.length-1] : null;
+  const proys = slab ? p.fotos.slice(0,-1) : p.fotos.slice(0,1);
+  const vars = proys.map(proy => ({...p, fotos: slab ? [proy,slab] : [proy]}));
+  // T5 no usa foto de proyecto — la serie saldría idéntica, basta una
+  return document.getElementById('prTpl').value === '5' ? vars.slice(0,1) : vars;
+};
+let labCanvas = [];
+async function previewLab(){
+  const p = curP(); if (!p) return;
+  const tpl = document.getElementById('prTpl').value;
+  const vars = labSerie(p);
+  document.getElementById('labInfo').textContent = vars.length > 1
+    ? `${vars.length} imágenes — mismo slab, proyecto distinto` : '1 imagen — sin serie';
+  const box = document.getElementById('labPrev'); box.innerHTML = '';
+  labCanvas = [];
+  for (const v of vars){
+    const c = await renderCard(v, tpl);
+    labCanvas.push(c);
+    const im = document.createElement('img');
+    im.src = c.toDataURL('image/png');
+    im.style.cssText = 'width:150px;border:1px solid rgba(22,24,26,.12);border-radius:8px';
+    box.appendChild(im);
+  }
+}
+
 // ── wiring ──
 prodSel.onchange = ()=>{
   const p = curP(); if (!p) return;
   document.getElementById('prDet').value = rubroDet(p.rubro);
   pintarSwap(); pintarZoom();
-  previewCard(); previewPromo();
+  previewCard(); previewPromo(); previewLab();
 };
 document.getElementById('swapFotos').onclick = e => {
   e.preventDefault();
@@ -1157,19 +1194,19 @@ document.getElementById('swapFotos').onclick = e => {
   const s = swapMap(), k = pubKey(p);
   s.has(k) ? s.delete(k) : s.add(k);
   localStorage.setItem(SWAP_KEY, JSON.stringify([...s]));
-  pintarSwap(); previewCard(); previewPromo();
+  pintarSwap(); previewCard(); previewPromo(); previewLab();
 };
 const bumpZoom = d => {
   const p = PRODS[Number(prodSel.value)]; if (!p) return;
   const m = zoomMap(), k = pubKey(p);
   m[k] = Math.min(2.6, Math.max(1, +((m[k] || 1.55) + d).toFixed(2)));
   localStorage.setItem(ZOOM_KEY, JSON.stringify(m));
-  pintarZoom(); previewCard(); previewPromo();
+  pintarZoom(); previewCard(); previewPromo(); previewLab();
 };
 document.getElementById('zMas').onclick = () => bumpZoom(.15);
 document.getElementById('zMenos').onclick = () => bumpZoom(-.15);
 ['prTag','prTit','prDet','prVig'].forEach(id => document.getElementById(id).oninput = previewPromo);
-document.getElementById('prTpl').oninput = ()=>{ previewPromo(); previewCard(); };
+document.getElementById('prTpl').oninput = ()=>{ previewPromo(); previewCard(); previewLab(); };
 
 document.getElementById('dlCardStory').onclick = async()=>{
   const p = curP(); if (!p) return;
@@ -1192,6 +1229,31 @@ document.getElementById('viewCard').onclick = async()=>{
   const c = await renderCard(p, document.getElementById('prTpl').value);
   const w = window.open('','_blank');
   w.document.write(`<img src="${c.toDataURL('image/png')}" style="width:100%">`);
+};
+document.getElementById('dlLab').onclick = async()=>{
+  const p = curP(); if (!p) return;
+  const tpl = document.getElementById('prTpl').value;
+  const vars = labSerie(p);
+  for (let i=0;i<vars.length;i++){
+    const c = labCanvas[i] || await renderCard(vars[i], tpl);
+    const a = document.createElement('a');
+    a.download = `portofino-lab-${slugTxt(p.nombre)}-${String(i+1).padStart(2,'0')}.png`;
+    a.href = c.toDataURL('image/png'); a.click();
+    await new Promise(r=>setTimeout(r,250)); // deja respirar las descargas múltiples
+  }
+  markPub(p);
+};
+document.getElementById('viewLab').onclick = async()=>{
+  const p = curP(); if (!p) return;
+  const tpl = document.getElementById('prTpl').value;
+  const vars = labSerie(p);
+  const imgs = [];
+  for (let i=0;i<vars.length;i++){
+    const c = labCanvas[i] || await renderCard(vars[i], tpl);
+    imgs.push(`<img src="${c.toDataURL('image/png')}" style="width:32%">`);
+  }
+  const w = window.open('','_blank');
+  w.document.write(`<div style="display:flex;gap:1%;flex-wrap:wrap">${imgs.join('')}</div>`);
 };
 document.getElementById('dlPromo').onclick = async()=>{
   const v = promoVals();
@@ -1252,6 +1314,7 @@ refreshSels();
 pintarSwap(); pintarZoom();
 previewCard();
 previewPromo();
+previewLab();
 setCap(hayOferta() ? tplPromo(curP(), promoVals().tit) : tplSingle(curP()));
 detectOllama();
 </script>
