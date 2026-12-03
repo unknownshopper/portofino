@@ -97,6 +97,7 @@
       <span id="zVal" style="font-size:.7rem;color:var(--accent);white-space:nowrap"></span>
       <button id="zMas" style="font:inherit;font-size:.72rem;padding:7px 11px;border:1px solid rgba(22,24,26,.25);border-radius:20px;background:#fff;color:var(--accent);cursor:pointer" title="Más zoom en la lámina de fondo">+</button>
     </div>
+    <div id="labPick" style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center"></div>
   </div>
 
   <div class="cap" style="margin:8px 0 0">
@@ -162,7 +163,6 @@
       <button id="viewLab">Vista previa grande</button>
       <span id="labInfo" style="font-size:.72rem;color:var(--accent)"></span>
     </div>
-    <div id="labPick" style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;align-items:center"></div>
     <div id="labPrev" style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap"></div>
     <div id="labPrevS" style="display:flex;gap:10px;margin-top:8px;flex-wrap:wrap"></div>
   </div>
@@ -171,6 +171,12 @@
     <div class="kick">Caption de la publicación</div>
     <textarea id="cap"></textarea>
     <div class="row">
+      <select id="capSuc" title="Plaza del cierre del caption" style="font:inherit;font-size:.72rem;padding:8px 10px;border:1px solid rgba(22,24,26,.25);border-radius:20px;background:#fff;color:var(--accent)">
+        <option value="todas" selected>Cierre: 3 sucursales</option>
+        <option value="tab">Cierre: Villahermosa</option>
+        <option value="ver">Cierre: Veracruz</option>
+        <option value="chis">Cierre: Chiapas</option>
+      </select>
       <button class="pri" id="genIA">✦ Generar con IA</button>
       <button id="genTpl">Plantilla</button>
       <button id="copyCap">Copiar caption</button>
@@ -288,6 +294,15 @@ function pintarZoom(){
   el.textContent = 'slab ×' + (p ? slabZoom(p) : 1.55).toFixed(2);
 }
 
+// ── selector de fotos — rol por miniatura: PROY (la primera, ★, sale en la imagen) · SLAB · fuera ──
+let selProy = new Set(), selSlab = new Set();
+const resetSel = p => { selProy = new Set(p.fotos.map((f,i)=>i).slice(0,-1)); selSlab = new Set([p.fotos.length-1]); };
+const iProy = p => p._proy ?? Math.min([...selProy].sort((a,b)=>a-b).find(i=>i<p.fotos.length) ?? 0, p.fotos.length-1);
+const iSlab = p => p._slab ?? ([...selSlab].sort((a,b)=>a-b).find(i=>i<p.fotos.length) ?? -1);
+const proyDe = p => p.fotos[iProy(p)];
+const slabDe = p => p.fotos[iSlab(p) < 0 ? p.fotos.length-1 : iSlab(p)];
+const haySlab = p => { const s = iSlab(p); return s >= 0 && s !== iProy(p); };
+
 // ── canvas helpers ──
 const logoImg = { w:new Image(), ink:new Image() };
 logoImg.w.src='img/logo-w.png'; logoImg.ink.src='img/logo-ink.png';
@@ -344,13 +359,13 @@ async function renderCard(p, tpl){
   x.letterSpacing = '0px';
 
   // solo 2 imágenes: proyecto (primera) + lámina (última) como banda
-  const hasSlab = p.fotos.length > 1;
-  const main = await loadImg(p.fotos[0]);
+  const hasSlab = haySlab(p);
+  const main = await loadImg(proyDe(p));
   cover(x, main, 24, 116, 1032, hasSlab ? 640 : 800, 18);
 
   // banda de lámina a todo el ancho — donde iba la tira de variantes
   if (hasSlab){
-    const im = await loadImg(p.fotos[p.fotos.length-1]);
+    const im = await loadImg(slabDe(p));
     cover(x, im, 24, 772, 1032, 152, 14);
   }
 
@@ -369,7 +384,7 @@ async function renderCardT1(p){
   const x = c.getContext('2d'); x.scale(2,2); x.imageSmoothingQuality='high';
   x.fillStyle = '#f3f4f4'; x.fillRect(0,0,1080,1080);
 
-  const img = await loadImg(p.fotos[0]);
+  const img = await loadImg(proyDe(p));
   cover(x, img, 480, 96, 552, 888, 18);
 
   x.textBaseline = 'alphabetic';
@@ -379,7 +394,7 @@ async function renderCardT1(p){
   x.fillStyle = '#16181b'; x.font = '700 44px Inter, sans-serif';
   for (const ln of wrapTxt(x, p.nombre, 376)){ x.fillText(ln, 64, y); y += 52; }
 
-  const slabSrc = p.fotos.length > 1 ? p.fotos[p.fotos.length-1] : null;
+  const slabSrc = haySlab(p) ? slabDe(p) : null;
   const slabH = 230, slabY = 1080-96-slabH;
   const lg = logoImg.ink;
   if (lg.complete && lg.naturalWidth){
@@ -398,7 +413,7 @@ async function renderCardT2(p, zoom){
   const c = document.createElement('canvas'); c.width = c.height = 2160;
   const x = c.getContext('2d'); x.scale(2,2); x.imageSmoothingQuality='high';
 
-  const bg = await loadImg(p.fotos[p.fotos.length-1] || p.fotos[0]);
+  const bg = await loadImg(slabDe(p) || proyDe(p));
   cover(x, bg, 0, 0, 1080, 1080, 0, zoom || 1, zoom ? .8 : .5);
 
   // velos oscuros arriba (texto) y abajo (logo) — legible sobre láminas claras
@@ -424,7 +439,7 @@ async function renderCardT2(p, zoom){
   x.shadowBlur = 0; x.shadowOffsetY = 0;
 
   // foto de proyecto ancha — domina la mitad inferior, subida para dar aire al logo
-  const proj = await loadImg(p.fotos[0]);
+  const proj = await loadImg(proyDe(p));
   const pw = 952, ph = 560, px = 64, py = 1080 - 200 - ph;
   x.fillStyle = 'rgba(0,0,0,.4)';
   x.beginPath();
@@ -445,7 +460,7 @@ async function renderCardBook(p){
   const c = document.createElement('canvas'); c.width = c.height = 2160;
   const x = c.getContext('2d'); x.scale(2,2); x.imageSmoothingQuality='high';
 
-  const bg = await loadImg(p.fotos[p.fotos.length-1] || p.fotos[0]);
+  const bg = await loadImg(slabDe(p) || proyDe(p));
   bookmatch(x, bg, 1080, 1080, slabZoom(p), .8);
 
   const g1 = x.createLinearGradient(0, 0, 0, 560);
@@ -499,11 +514,11 @@ async function renderCardStory(p, tpl){
 
   // solo 2 imágenes: proyecto hero + barra de lámina al pie
   const heroY = y + 24, heroH = Math.max(320, barY - 24 - heroY);
-  const proj = await loadImg(p.fotos[0]);
+  const proj = await loadImg(proyDe(p));
   cover(x, proj, 64, heroY, 952, heroH, 18);
 
   // barra de slab full-width al pie + logo blanco centrado — igual que T3
-  const slab = await loadImg(p.fotos[p.fotos.length-1] || p.fotos[0]);
+  const slab = await loadImg(slabDe(p) || proyDe(p));
   cover(x, slab, 0, barY, 1080, barH, 0);
   x.fillStyle = 'rgba(12,14,16,.28)'; x.fillRect(0, barY, 1080, barH);
   const lgw = logoImg.w;
@@ -529,7 +544,7 @@ async function renderCardStoryT1(p){
   for (const ln of wrapTxt(x, p.nombre, 952)){ x.fillText(ln, 64, y); y += 74; }
 
   const logoY = 1500;
-  const proj = await loadImg(p.fotos[0]);
+  const proj = await loadImg(proyDe(p));
   const py = y + 56, ph = logoY - 40 - py;
   if (ph > 320) cover(x, proj, 64, py, 952, ph, 18);
 
@@ -540,8 +555,8 @@ async function renderCardStoryT1(p){
     x.drawImage(lg, (1080-lw)/2, logoBot, lw, lh);
     logoBot += lh;
   }
-  if (p.fotos.length > 1){
-    const slab = await loadImg(p.fotos[p.fotos.length-1]);
+  if (haySlab(p)){
+    const slab = await loadImg(slabDe(p));
     cover(x, slab, 1016-260, logoY+16, 260, 116, 14);
   }
   return c;
@@ -552,7 +567,7 @@ async function renderCardStoryT2(p, zoom){
   const c = document.createElement('canvas'); c.width = 2160; c.height = 3840;
   const x = c.getContext('2d'); x.scale(2,2); x.imageSmoothingQuality='high';
 
-  const bg = await loadImg(p.fotos[p.fotos.length-1] || p.fotos[0]);
+  const bg = await loadImg(slabDe(p) || proyDe(p));
   cover(x, bg, 0, 0, 1080, 1920, 0, zoom || 1, zoom ? .8 : .5);
 
   // velos arriba (texto) y abajo (logo) — legible sobre láminas claras
@@ -578,8 +593,8 @@ async function renderCardStoryT2(p, zoom){
   x.shadowBlur = 0; x.shadowOffsetY = 0;
 
   const logoY = 1500;
-  if (p.fotos.length > 1){
-    const proj = await loadImg(p.fotos[0]);
+  if (haySlab(p)){
+    const proj = await loadImg(proyDe(p));
     const py = y + 32, ph = logoY - 40 - py;
     if (ph > 320){
       x.fillStyle = 'rgba(0,0,0,.4)';
@@ -603,7 +618,7 @@ async function renderCardStoryBook(p){
   const c = document.createElement('canvas'); c.width = 2160; c.height = 3840;
   const x = c.getContext('2d'); x.scale(2,2); x.imageSmoothingQuality='high';
 
-  const bg = await loadImg(p.fotos[p.fotos.length-1] || p.fotos[0]);
+  const bg = await loadImg(slabDe(p) || proyDe(p));
   bookmatch(x, bg, 1080, 1920, slabZoom(p), .8);
 
   const g1 = x.createLinearGradient(0, 0, 0, 940);
@@ -647,7 +662,7 @@ async function renderPromo(p, titular, detalle, vigencia, tpl){
   x.fillStyle = '#f3f4f4'; x.fillRect(0,0,1080,1080);
 
   // foto a la derecha — más espacio que al texto
-  const img = await loadImg(p.fotos[0]);
+  const img = await loadImg(proyDe(p));
   cover(x, img, 480, 96, 552, 888, 18);
 
   // etiqueta esquina superior — solo si el selector trae una
@@ -680,7 +695,7 @@ async function renderPromo(p, titular, detalle, vigencia, tpl){
   for (const ln of dLns){ x.fillText(ln, 64, y); y += 40; }
 
   // logo + lámina (última foto = S) al pie de la columna de texto
-  const slabSrc = p.fotos.length > 1 ? p.fotos[p.fotos.length-1] : null;
+  const slabSrc = haySlab(p) ? slabDe(p) : null;
   const slabH = 230, slabY = 1080-96-slabH;
   const lg = logoImg.ink;
   if (lg.complete && lg.naturalWidth){
@@ -709,7 +724,7 @@ async function renderPromo3(p, titular, detalle, vigencia){
 
   // barra de slab a todo el ancho al pie
   const barH = 190, barY = 1080-barH;
-  const slab = await loadImg(p.fotos[p.fotos.length-1] || p.fotos[0]);
+  const slab = await loadImg(slabDe(p) || proyDe(p));
   cover(x, slab, 0, barY, 1080, barH, 0);
   x.fillStyle = 'rgba(12,14,16,.28)'; x.fillRect(0, barY, 1080, barH);
   const lg = logoImg.w;
@@ -719,8 +734,8 @@ async function renderPromo3(p, titular, detalle, vigencia){
   }
 
   // foto de proyecto a la derecha — reducida
-  if (p.fotos.length > 1){
-    const proj = await loadImg(p.fotos[0]);
+  if (haySlab(p)){
+    const proj = await loadImg(proyDe(p));
     const pw = 380, ph = 660, px = 636, py = 96 + (barY-96-ph)/2;
     cover(x, proj, px, py, pw, ph, 16);
   }
@@ -763,7 +778,7 @@ async function renderPromo2(p, titular, detalle, vigencia, zoom, vBias){
   const x = c.getContext('2d'); x.scale(2,2); x.imageSmoothingQuality='high';
 
   // fondo = última foto (slab); si no hay, la primera
-  const bg = await loadImg(p.fotos[p.fotos.length-1] || p.fotos[0]);
+  const bg = await loadImg(slabDe(p) || proyDe(p));
   cover(x, bg, 0, 0, 1080, 1080, 0, zoom, vBias);
 
   // velo oscuro degradado en la zona de texto — legible sobre láminas claras
@@ -787,8 +802,8 @@ async function renderPromo2(p, titular, detalle, vigencia, zoom, vBias){
   }
 
   // foto de proyecto como tarjeta a la derecha (si hay más de una foto)
-  if (p.fotos.length > 1){
-    const proj = await loadImg(p.fotos[0]);
+  if (haySlab(p)){
+    const proj = await loadImg(proyDe(p));
     const pw = 476, ph = 580, px = 556, py = (1080-ph)/2;
     x.fillStyle = 'rgba(0,0,0,.4)';
     x.beginPath();
@@ -835,7 +850,7 @@ async function renderPromoBook(p, titular, detalle, vigencia){
   const c = document.createElement('canvas'); c.width = c.height = 2160;
   const x = c.getContext('2d'); x.scale(2,2); x.imageSmoothingQuality='high';
 
-  const bg = await loadImg(p.fotos[p.fotos.length-1] || p.fotos[0]);
+  const bg = await loadImg(slabDe(p) || proyDe(p));
   bookmatch(x, bg, 1080, 1080, slabZoom(p), .8);
 
   // velos arriba/abajo — el centro de la figura queda limpio
@@ -896,7 +911,7 @@ async function renderPromoStory(p, titular, detalle, vigencia, tpl){
   const ink = t2 ? '#fff' : '#16181b', sub = t2 ? 'rgba(255,255,255,.85)' : '#67757d', vig = t2 ? 'rgba(255,255,255,.7)' : '#67757d';
 
   if (t2){
-    const bg = await loadImg(p.fotos[p.fotos.length-1] || p.fotos[0]);
+    const bg = await loadImg(slabDe(p) || proyDe(p));
     cover(x, bg, 0, 0, 1080, 1920, 0, tpl === '4' ? slabZoom(p) : 1, tpl === '4' ? .8 : .5);
     // velos degradados arriba (texto) y abajo (logo) — legible sobre láminas claras
     const g1 = x.createLinearGradient(0, 0, 0, 940);
@@ -939,8 +954,8 @@ async function renderPromoStory(p, titular, detalle, vigencia, tpl){
 
   // proyecto grande bajo el texto — termina antes del pie
   const logoY = t3 ? 1640 : 1500;
-  if (p.fotos.length > 1){
-    const proj = await loadImg(p.fotos[0]);
+  if (haySlab(p)){
+    const proj = await loadImg(proyDe(p));
     const py = y + 32, ph = logoY - 40 - py;
     if (ph > 320){
       if (t2){
@@ -961,7 +976,7 @@ async function renderPromoStory(p, titular, detalle, vigencia, tpl){
     x.fillText(vigencia, 540, barY - 44);
     x.textAlign = 'left';
     // barra de slab full-width al pie, logo blanco centrado encima
-    const slab = await loadImg(p.fotos[p.fotos.length-1] || p.fotos[0]);
+    const slab = await loadImg(slabDe(p) || proyDe(p));
     cover(x, slab, 0, barY, 1080, barH, 0);
     x.fillStyle = 'rgba(12,14,16,.28)'; x.fillRect(0, barY, 1080, barH);
     const lgw = logoImg.w;
@@ -980,8 +995,8 @@ async function renderPromoStory(p, titular, detalle, vigencia, tpl){
     x.drawImage(lg, (1080-lw)/2, logoBot, lw, lh);
     logoBot += lh;
   }
-  if (!t2 && p.fotos.length > 1){
-    const slab = await loadImg(p.fotos[p.fotos.length-1]);
+  if (!t2 && haySlab(p)){
+    const slab = await loadImg(slabDe(p));
     cover(x, slab, 1016-260, logoY+16, 260, 116, 14);
   }
 
@@ -1001,7 +1016,7 @@ async function renderPromoStoryBook(p, titular, detalle, vigencia){
   const c = document.createElement('canvas'); c.width = 2160; c.height = 3840;
   const x = c.getContext('2d'); x.scale(2,2); x.imageSmoothingQuality='high';
 
-  const bg = await loadImg(p.fotos[p.fotos.length-1] || p.fotos[0]);
+  const bg = await loadImg(slabDe(p) || proyDe(p));
   bookmatch(x, bg, 1080, 1920, slabZoom(p), .8);
 
   const g1 = x.createLinearGradient(0, 0, 0, 940);
@@ -1061,7 +1076,13 @@ const tit = s => s.toLowerCase().replace(/(^|[\s-])(\p{L})/gu, (m, a, c) => a + 
   .replace(/ (De|Del|La|Las|Los|Y|Di|E) /g, w => w.toLowerCase());
 const RUBRO_1 = { CUARCITAS:'Cuarcita', CUARZOS:'Cuarzo', GRANITOS:'Granito', MARMOLES:'Mármol', SINTERIZADOS:'Sinterizado', TRAVERTINO:'Travertino', DEKTON:'Dekton', ECLOS:'Éclos', TARJAS:'Tarja', SELLADORES:'Sellador' };
 const rubro1 = r => RUBRO_1[r] || tit(r);
-const CIERRE = 'Sucursales en Tabasco, Veracruz y Chiapas.';
+const CIERRES = {
+  todas:'Sucursales en Tabasco, Veracruz y Chiapas.',
+  tab:  'Villahermosa: matriz Periférico Pellicer Cámara 102 · Sabina, Av. 20 de Noviembre 1115. También Veracruz y Chiapas.',
+  ver:  'Veracruz: Carr. Veracruz–Medellín km 1.5 · WhatsApp 229 167 1540.',
+  chis: 'Tuxtla Gutiérrez (distribuidor): tel 961 217 5504. También Tabasco y Veracruz.',
+};
+const CIERRE = () => CIERRES[(document.getElementById('capSuc')||{}).value] || CIERRES.todas;
 const TAGS = '#EspaciosUnicos #InspiracionHogar #Interiorismo #ArquitecturaModerna #MarmolesYGranitos';
 
 const tplSingle = p =>
@@ -1069,7 +1090,7 @@ const tplSingle = p =>
 
 Hay materiales que no se compran: se eligen. Pieza a pieza, veta a veta — este es de los que definen un espacio por generaciones.
 
-${CIERRE}
+${CIERRE()}
 
 ${TAGS}`;
 
@@ -1080,7 +1101,7 @@ ${oferta.charAt(0).toUpperCase()+oferta.slice(1)}. ${document.getElementById('pr
 
 ${document.getElementById('prVig').value.trim()}
 
-${CIERRE}
+${CIERRE()}
 
 ${TAGS}`;
 
@@ -1183,42 +1204,46 @@ async function previewCard(){
   pintarPubInfo();
 }
 
-// ── modo lab: serie — slab(s) marcadas a mano × una foto de proyecto por imagen ──
-let labSlabSel = new Set(); // índices de fotos marcadas como slab — se reinicia por producto
-// variantes: por cada slab elegido, una imagen por foto de proyecto (las no marcadas)
+// ── modo lab: serie — slab(s) marcadas a mano × proyecto(s) marcados ──
+// variantes: por cada slab elegido, una imagen por foto de proyecto marcada
 const labVars = p => {
   const tpl = document.getElementById('prTpl').value;
-  const slabs = [...labSlabSel].sort((a,b)=>a-b).filter(i => i < p.fotos.length);
-  const proys = p.fotos.map((f,i)=>i).filter(i => !labSlabSel.has(i));
+  const slabs = [...selSlab].sort((a,b)=>a-b).filter(i => i < p.fotos.length);
+  const proys = [...selProy].sort((a,b)=>a-b).filter(i => i < p.fotos.length && !selSlab.has(i));
   const vars = [];
   slabs.forEach(s => {
     // T5 no usa foto de proyecto — una por slab basta; sin proyectos, el slab sola
-    if (tpl === '5' || !proys.length) vars.push({...p, fotos:[p.fotos[s]]});
-    else proys.forEach(j => vars.push({...p, fotos:[p.fotos[j], p.fotos[s]]}));
+    if (tpl === '5' || !proys.length) vars.push({...p, fotos:[p.fotos[s]], _proy:0, _slab:0});
+    else proys.forEach(j => vars.push({...p, fotos:[p.fotos[j], p.fotos[s]], _proy:0, _slab:1}));
   });
   return { vars, nSlab: slabs.length, nProy: proys.length };
 };
 function pintarLabPick(){
   const p = curP(); if (!p) return;
-  if (!labSlabSel.size) labSlabSel = new Set([p.fotos.length-1]); // convención: última = slab
   const box = document.getElementById('labPick'); box.innerHTML = '';
   const hint = document.createElement('span');
   hint.style.cssText = 'font-size:.66rem;color:var(--accent);margin-right:4px';
-  hint.textContent = 'marca la(s) lámina(s):';
+  hint.textContent = 'fotos — clic: PROY → SLAB → fuera · la PROY ★ sale en la imagen';
   box.appendChild(hint);
+  const iMain = iProy(p);
   p.fotos.forEach((f,i)=>{
-    const on = labSlabSel.has(i);
+    const rol = selSlab.has(i) ? 'slab' : selProy.has(i) ? 'proy' : 'off';
     const d = document.createElement('div');
-    d.style.cssText = `position:relative;width:54px;height:54px;border-radius:8px;overflow:hidden;cursor:pointer;flex:none;outline:2px solid ${on?'#16181b':'rgba(22,24,26,.15)'};opacity:${on?1:.55}`;
-    d.title = on ? 'es slab — clic para pasar a proyecto' : 'es proyecto — clic para usar como slab';
+    d.style.cssText = `position:relative;width:54px;height:54px;border-radius:8px;overflow:hidden;cursor:pointer;flex:none;outline:2px solid ${rol==='slab'?'#16181b':i===iMain?'#3b82c4':'rgba(22,24,26,.15)'};opacity:${rol==='off'?.3:rol==='slab'?1:.6}`;
+    d.title = rol==='slab' ? 'lámina — clic para sacarla' : rol==='proy' ? 'proyecto — clic para usar como lámina' : 'fuera — clic para usar como proyecto';
     const im = document.createElement('img');
     im.src = f; im.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block';
     d.appendChild(im);
     const t = document.createElement('span');
-    t.textContent = on ? 'SLAB' : 'PROY';
-    t.style.cssText = `position:absolute;left:0;right:0;bottom:0;background:${on?'rgba(12,14,16,.78)':'rgba(255,255,255,.85)'};color:${on?'#fff':'#16181b'};font-size:.48rem;letter-spacing:.14em;text-align:center;padding:2px 0`;
+    t.textContent = rol==='slab' ? 'SLAB' : rol==='proy' ? 'PROY'+(i===iMain?' ★':'') : '—';
+    t.style.cssText = `position:absolute;left:0;right:0;bottom:0;background:${rol==='slab'?'rgba(12,14,16,.78)':'rgba(255,255,255,.85)'};color:${rol==='slab'?'#fff':'#16181b'};font-size:.48rem;letter-spacing:.14em;text-align:center;padding:2px 0`;
     d.appendChild(t);
-    d.onclick = ()=>{ on ? labSlabSel.delete(i) : labSlabSel.add(i); previewLab(); };
+    d.onclick = ()=>{
+      if (rol==='proy'){ selProy.delete(i); selSlab.add(i); }
+      else if (rol==='slab'){ selSlab.delete(i); }
+      else selProy.add(i);
+      pintarLabPick(); previewCard(); previewPromo(); previewLab();
+    };
     box.appendChild(d);
   });
 }
@@ -1262,7 +1287,7 @@ async function previewLab(){
 prodSel.onchange = ()=>{
   const p = curP(); if (!p) return;
   document.getElementById('prDet').value = rubroDet(p.rubro);
-  labSlabSel = new Set(); // default: última foto = slab
+  resetSel(p); // convención: proyectos todas menos la última, que es slab
   pintarSwap(); pintarZoom();
   previewCard(); previewPromo(); previewLab();
 };
@@ -1272,8 +1297,8 @@ document.getElementById('swapFotos').onclick = e => {
   const s = swapMap(), k = pubKey(p);
   s.has(k) ? s.delete(k) : s.add(k);
   localStorage.setItem(SWAP_KEY, JSON.stringify([...s]));
-  labSlabSel = new Set();
-  pintarSwap(); previewCard(); previewPromo(); previewLab();
+  resetSel(curP());
+  pintarSwap(); pintarLabPick(); previewCard(); previewPromo(); previewLab();
 };
 const bumpZoom = d => {
   const p = PRODS[Number(prodSel.value)]; if (!p) return;
@@ -1382,20 +1407,27 @@ document.getElementById('genIA').onclick = ()=>{
 La publicación anuncia: ${promoTag() ? promoTag() + ' — ' : ''}${tit(v.p.nombre)} (${rubro1(v.p.rubro)})${v.tit ? ' — ' + v.tit : ''}.${v.det ? ' Detalle: '+v.det+'.' : ''}
 Tono: humano y evocativo, con emoción de novedad — la piedra como pieza que define un espacio. No inventes precios ni porcentajes de descuento.
 Estructura: 1-2 líneas de apertura → mención del material y la oferta → este cierre EXACTO, sin cambiarlo:
-${CIERRE}
+${CIERRE()}
 → OBLIGATORIO: después del cierre, una línea final con exactamente estos hashtags, sin agregar otros: ${TAGS}. Máximo 70 palabras antes del cierre. Español de México con acentos correctos. Solo el caption, sin comillas ni markdown.`);
   } else {
     genCapIA(`${PROMPT_BASE}
 La publicación muestra UN SOLO material: ${tit(p.nombre)} (${rubro1(p.rubro)}).
 Tono: humano y evocativo — la piedra como protagonista que define un espacio por generaciones. Referencia del estilo: "la historia se escribe en piedra". Cero ficha técnica, nada de precio/descuento.
 Estructura: 1-2 líneas evocativas → mención del material → este cierre EXACTO, sin cambiarlo:
-${CIERRE}
+${CIERRE()}
 → OBLIGATORIO: después del cierre, una línea final con exactamente estos hashtags, sin agregar otros: ${TAGS}. Máximo 80 palabras antes del cierre. Español de México con acentos correctos. Solo el caption, sin comillas ni markdown.`);
   }
 };
 document.getElementById('genTpl').onclick = ()=>{
   const p = curP(); if (!p) return;
   setCap(hayOferta() ? tplPromo(p, promoVals().tit) : tplSingle(p));
+};
+document.getElementById('capSuc').onchange = ()=>{
+  const cap = document.getElementById('cap');
+  // si el caption ya trae un cierre conocido solo se cambia esa línea — si no, se regenera plantilla
+  const re = new RegExp('(' + Object.values(CIERRES).map(s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|') + ')');
+  if (re.test(cap.value)) cap.value = cap.value.replace(re, CIERRE());
+  else { const p = curP(); if (p) setCap(hayOferta() ? tplPromo(p, promoVals().tit) : tplSingle(p)); }
 };
 document.getElementById('copyCap').onclick = ()=>{
   navigator.clipboard.writeText(document.getElementById('cap').value);
@@ -1405,6 +1437,7 @@ document.getElementById('copyCap').onclick = ()=>{
 // ── init ──
 document.getElementById('prDet').value = rubroDet(curP().rubro);
 refreshSels();
+resetSel(curP());
 pintarSwap(); pintarZoom();
 previewCard();
 previewPromo();
