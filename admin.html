@@ -219,11 +219,19 @@ const icoOrigen = o => {
     : /directo/.test(s) ? 'dir' : 'gen';
   return `<span class="ic" title="de ${esc(o)}">${ICO[k]}</span>`;
 };
+const m2De = p => parseFloat(p && p.m2) || 1; // sin m² declarado = 1 m² para cotizar
+// m² útiles aprox por lámina según rubro — estimado; la lámina real se confirma en físico
+const SLAB_M2 = { GRANITOS:6, CUARCITAS:6, MARMOLES:6, CUARZOS:5, SINTERIZADOS:4.6, DEKTON:4.6, ECLOS:4.6, TRAVERTINO:5.5 };
+const lamDe = p => {
+  const s = SLAB_M2[p.rubro]; if (!s) return null;
+  const m2 = m2De(p), lams = Math.ceil(m2/s), sobra = +(lams*s-m2).toFixed(1);
+  return { lams, sobra };
+};
 function totalDe(q){
   let t = 0, ok = false;
   (q.productos||[]).forEach((p,i)=>{
     const v = parseFloat((q.precios||[])[i]);
-    if (v){ t += (parseFloat(p.m2)||1)*v; ok = true; }
+    if (v){ const l = lamDe(p); t += (l ? l.lams : 1)*v; ok = true; }
   });
   const fl = parseFloat(q.flete)||0, ot = parseFloat(q.otros)||0;
   if (fl || ot) ok = true;
@@ -306,33 +314,24 @@ function crearFicha(reg){
     const q = reg.q;
     const div = document.createElement('div'); div.className='q';
     const precios = [...(q.precios||[])];
-    const m2De = p => parseFloat(p && p.m2) || 1; // sin m² declarado = 1 m² para cotizar
     const baseDe = p => p && PRECIOS_BASE[p.nombre] != null ? PRECIOS_BASE[p.nombre]
                      : p && PRECIOS_BASE['_'+p.rubro] != null ? PRECIOS_BASE['_'+p.rubro] : null;
     const nprod = (q.productos||[]).length;
-    // m² útiles aprox por lámina según rubro — estimado; la lámina real se confirma en físico
-    const SLAB_M2 = { GRANITOS:6, CUARCITAS:6, MARMOLES:6, CUARZOS:5, SINTERIZADOS:4.6, DEKTON:4.6, ECLOS:4.6, TRAVERTINO:5.5 };
     // medida típica de lámina por rubro — se muestra en el PDF solo de los rubros cotizados
     const SLAB_TXT = { GRANITOS:'Granito 3.20 × 1.90 m', CUARCITAS:'Cuarcita 3.20 × 1.90 m', MARMOLES:'Mármol 3.00 × 1.80 m', CUARZOS:'Cuarzo 3.05 × 1.40 m', SINTERIZADOS:'Sinterizado 3.20 × 1.44 m', DEKTON:'Dekton 3.20 × 1.44 m', ECLOS:'Éclos 3.20 × 1.44 m', TRAVERTINO:'Travertino 3.00 × 1.80 m' };
-    const lamDe = p => {
-      const s = SLAB_M2[p.rubro]; if (!s) return null;
-      const m2 = m2De(p), lams = Math.ceil(m2/s), sobra = +(lams*s-m2).toFixed(1);
-      return { lams, sobra };
-    };
     let lamTot = 0;
     const filas = (q.productos||[]).map((p,i) => {
-      const m2 = m2De(p);
       const pv = precios[i] == null ? (baseDe(p) ?? '') : precios[i];
       const lam = lamDe(p); if (lam) lamTot += lam.lams;
       return `<tr>
         <td><b>${esc(p.nombre)}</b> <span style="color:var(--accent);font-size:.72rem">${esc(p.rubro)}</span>${p.medidas?`<div style="font-size:.72rem;color:var(--accent)">${esc(p.medidas)}</div>`:''}</td>
         <td class="num">${p.m2?esc(p.m2):'1'}</td>
         <td class="num" title="Láminas completas estimadas · el sobrante es del cliente">${lam?`<b>${lam.lams}</b>${lam.sobra?`<div style="font-size:.7rem;color:var(--accent)">sobra ${lam.sobra} m²</div>`:''}`:'—'}</td>
-        <td class="num"><input class="precio" data-i="${i}" type="number" min="0" step="any" value="${esc(pv)}" placeholder="${m2?'$/m²':'$'}"></td>
-        <td class="num lt">${(pv!=='' && m2)?money(m2*pv):((pv!=='' && !m2)?money(pv):'')}</td>
+        <td class="num"><input class="precio" data-i="${i}" type="number" min="0" step="any" value="${esc(pv)}" placeholder="$/lámina"></td>
+        <td class="num lt">${pv!==''?money((lam?lam.lams:1)*pv):''}</td>
       </tr>`;
     }).join('');
-    const prods = nprod ? `<table class="tbl"><thead><tr><th>Producto</th><th class="num">m²</th><th class="num">Láminas ≈</th><th class="num">$/m²</th><th class="num">Total</th></tr></thead><tbody>${filas}</tbody></table>
+    const prods = nprod ? `<table class="tbl"><thead><tr><th>Producto</th><th class="num">m²</th><th class="num">Láminas ≈</th><th class="num">$/lámina</th><th class="num">Total</th></tr></thead><tbody>${filas}</tbody></table>
       ${lamTot?`<div style="font-size:.74rem;color:var(--accent);margin-top:6px">≈ ${lamTot} lámina${lamTot>1?'s':''} en total — estimado por m² útil estándar; la medida real de cada lámina se confirma en sucursal. El material sobrante es del cliente.</div>`:''}` : '';
     div.innerHTML = `
       <div class="top">
@@ -364,11 +363,11 @@ function crearFicha(reg){
       div.querySelectorAll('.precio').forEach(inp => {
         const i = +inp.dataset.i;
         const p = (q.productos||[])[i];
-        const m2 = m2De(p);
+        const l = p && lamDe(p);
         const v = parseFloat(inp.value) || 0;
         const td = inp.closest('td').nextElementSibling;
-        td.textContent = (v && p) ? money(m2 ? v*m2 : v) : '';
-        if (p) mat += m2 ? v*m2 : v;
+        td.textContent = (v && p) ? money((l?l.lams:1)*v) : '';
+        if (p) mat += (l?l.lams:1)*v;
       });
       const fl = parseFloat(div.querySelector('.flete')?.value) || 0;
       const ot = parseFloat(div.querySelector('.otros')?.value) || 0;
@@ -424,14 +423,15 @@ function crearFicha(reg){
         let y = 82;
         D.setDrawColor(...ink); D.setLineWidth(.3); D.line(ML, y, MR, y);
         D.setFontSize(7); D.setTextColor(...acc); D.setFont('helvetica', 'bold');
-        D.text('PRODUCTO', ML, y + 5); D.text('M²', 140, y + 5, { align: 'right' });
-        D.text('PRECIO M²', 168, y + 5, { align: 'right' }); D.text('IMPORTE', MR, y + 5, { align: 'right' });
+        D.text('PRODUCTO', ML, y + 5); D.text('M²', 122, y + 5, { align: 'right' });
+        D.text('LÁM.', 142, y + 5, { align: 'right' }); D.text('PRECIO LÁM.', 170, y + 5, { align: 'right' });
+        D.text('IMPORTE', MR, y + 5, { align: 'right' });
         y += 8; D.line(ML, y, MR, y); y += 2;
         let mat = 0;
         (q.productos || []).forEach((p, i) => {
-          const m2 = m2De(p);
+          const l = lamDe(p);
           const v = parseFloat(precios[i]) || 0;
-          const line = v ? (m2 ? v * m2 : v) : 0;
+          const line = v ? (l ? l.lams : 1) * v : 0;
           mat += line;
           D.setFont('helvetica', 'bold'); D.setFontSize(10); D.setTextColor(...ink);
           D.text(String(p.nombre || ''), ML, y + 4);
@@ -440,8 +440,9 @@ function crearFicha(reg){
           if (p.rubro) { D.text(String(p.rubro).toUpperCase(), ML, ty); ty += 3.4; }
           if (p.medidas) { D.text(String(p.medidas), ML, ty); ty += 3.4; }
           D.setFontSize(10); D.setTextColor(...ink);
-          D.text(String(p.m2 || '1'), 140, y + 4, { align: 'right' });
-          D.text(v ? money(v) : '—', 168, y + 4, { align: 'right' });
+          D.text(String(p.m2 || '1'), 122, y + 4, { align: 'right' });
+          D.text(l ? String(l.lams) : '—', 142, y + 4, { align: 'right' });
+          D.text(v ? money(v) : '—', 170, y + 4, { align: 'right' });
           D.text(v ? money(line) : '—', MR, y + 4, { align: 'right' });
           y = ty + 2;
           D.setDrawColor(220); D.setLineWidth(.1); D.line(ML, y, MR, y);
