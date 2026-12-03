@@ -1089,17 +1089,27 @@ function setCap(txt){ document.getElementById('cap').value = txt; }
 // Gemini primero (fb.js); Ollama local solo como respaldo si está corriendo
 async function genCapIA(prompt){
   const tag = document.getElementById('ollamaTag');
+  const btn = document.getElementById('genIA');
+  if (btn.disabled) return; // un clic a la vez
+  btn.disabled = true; btn.style.opacity = '.55'; btn.textContent = '✦ Generando…';
   tag.textContent = 'IA: generando…';
-  let txt = await gemini(prompt), via = 'Gemini';
-  if (!txt && model){
-    try{
-      const r = await fetch(OLLAMA+'/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({model, prompt, stream:false})});
-      txt = (await r.json()).response?.trim(); via = 'Ollama '+model;
-    }catch(e){}
+  try {
+    let txt = await gemini(prompt), via = 'Gemini';
+    if (!txt && model){
+      try{
+        const ctl = new AbortController();
+        const to = setTimeout(()=>ctl.abort(), 120000); // ollama local sí puede tardar
+        const r = await fetch(OLLAMA+'/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({model, prompt, stream:false}), signal:ctl.signal});
+        clearTimeout(to);
+        txt = (await r.json()).response?.trim(); via = 'Ollama '+model;
+      }catch(e){}
+    }
+    if (txt){ setCap(txt.replace(/\*\*/g,'')); tag.className='ollama on'; tag.textContent='IA: '+via; }
+    else { tag.className='ollama off'; tag.textContent='IA: sin respuesta — usa Plantilla'; }
+  } finally {
+    btn.disabled = false; btn.style.opacity = ''; btn.textContent = '✦ Generar con IA';
   }
-  if (txt){ setCap(txt.replace(/\*\*/g,'')); tag.className='ollama on'; tag.textContent='IA: '+via; }
-  else { tag.className='ollama off'; tag.textContent='IA: sin respuesta — usa Plantilla'; }
 }
 
 const PROMPT_BASE = `Escribe el caption de UNA publicación de Facebook para Portofino, empresa que vende mármol, granito y superficies de alta gama al menudeo, por lámina completa, con presencia en Tabasco, Veracruz y Chiapas. No anuncies envíos, instalación ni medición — las fotos de proyectos son solo ejemplos de aplicación.`;

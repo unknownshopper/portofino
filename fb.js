@@ -22,13 +22,15 @@ const GEMINI_ON = !!GEMINI_KEY;
 async function gemini(prompt) {
   if (!GEMINI_ON) return null;
   for (const model of [GEMINI_MODEL, GEMINI_MODEL_B]) {
+    const ctl = new AbortController();
+    const to = setTimeout(() => ctl.abort(), 30000); // fetch no tiene timeout — sin esto la UI cuelga
     try {
       const r = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${GEMINI_KEY}`,
         { method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }],
             // los modelos 3.x gastan tokens en "pensar" — van dentro del límite de salida
-            generationConfig: { maxOutputTokens: 16384 } }) });
+            generationConfig: { maxOutputTokens: 16384 } }), signal: ctl.signal });
       if (!r.ok) continue; // 503/429 → intenta el modelo de respaldo
       const j = await r.json();
       const cand = j.candidates?.[0];
@@ -36,7 +38,8 @@ async function gemini(prompt) {
       if (cand?.finishReason === 'MAX_TOKENS') continue;
       const txt = cand?.content?.parts?.[0]?.text?.trim();
       if (txt) return txt;
-    } catch (e) { /* sin red */ }
+    } catch (e) { /* sin red o timeout */ }
+    finally { clearTimeout(to); }
   }
   return null;
 }
