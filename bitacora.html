@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Bitácora interna PORTOFINO — registro de configuraciones de alto nivel fuera del repositorio (Meta, Firebase, Dropbox).">
+<meta name="robots" content="noindex">
+<title>PORTOFINO — Bitácora</title>
+<link rel="icon" type="image/png" href="img/ico.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #16181b;
+    --paper: #f3f4f4;
+    --accent: #67757d;
+    --hairline: rgba(22,24,26,.14);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--paper); color: var(--ink);
+    font-family: 'Inter', -apple-system, sans-serif; font-weight: 300;
+    -webkit-font-smoothing: antialiased; line-height: 1.65;
+  }
+  nav {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 1.6rem 2rem;
+    font-size: .68rem; letter-spacing: .3em; text-transform: uppercase;
+  }
+  nav img { height: 34px; display: block; }
+  nav a { color: var(--ink); text-decoration: none; opacity: .8; }
+  nav a:hover { opacity: 1; }
+  main { max-width: 780px; margin: 0 auto; padding: 3rem 2rem 6rem; }
+  .k {
+    font-size: .68rem; letter-spacing: .3em; text-transform: uppercase;
+    color: var(--accent); display: block; margin-bottom: 1.2rem;
+  }
+  h1 { font-size: clamp(1.9rem, 5vw, 2.8rem); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; margin-bottom: 1rem; }
+  .intro { font-size: 1.02rem; opacity: .8; max-width: 580px; margin-bottom: 3rem; }
+  h2 {
+    font-size: .72rem; letter-spacing: .28em; text-transform: uppercase; font-weight: 600;
+    color: var(--accent);
+    border-top: 1px solid var(--hairline);
+    padding-top: 2.2rem; margin-top: 2.6rem; margin-bottom: 1.1rem;
+  }
+  p { margin-bottom: .9rem; font-size: .94rem; }
+  main a { color: var(--accent); font-weight: 500; }
+  b, strong { font-weight: 600; }
+  .item { display: flex; gap: 1rem; margin-bottom: 1.6rem; align-items: flex-start; }
+  .item .ico {
+    flex-shrink: 0; width: 1.8rem; height: 1.8rem; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: .85rem; font-weight: 700; margin-top: .1rem;
+  }
+  .item.hecho .ico { background: #e2efe3; color: #2e6b3e; }
+  .item.pend .ico { background: #f6e8d7; color: #8a5a1e; }
+  .item div p { margin-bottom: .3rem; }
+  .item .nota { font-size: .82rem; opacity: .65; }
+  .item .id { font-size: .78rem; opacity: .55; font-variant-numeric: tabular-nums; }
+  .evi { display: block; max-width: 460px; width: 100%; border: 1px solid var(--hairline); border-radius: 8px; margin-top: .7rem; }
+  footer { padding: 2rem; font-size: .66rem; letter-spacing: .2em; text-transform: uppercase; color: var(--accent); text-align: center; }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html"><img src="img/logo-ink.png" alt="PORTOFINO"></a>
+  <a href="index.html">Volver al sitio</a>
+</nav>
+
+<main>
+  <span class="k">Interno · no indexado</span>
+  <h1>Bitácora de configuración</h1>
+  <p class="intro">Registro de configuraciones hechas fuera del repositorio — paneles de Meta, Firebase, Dropbox. Lo que git no puede testimoniar. Más reciente primero.</p>
+
+  <h2>2 dic 2026 — Meta Business Suite / Ads Manager</h2>
+
+  <div class="item hecho"><span class="ico">✓</span><div>
+    <p><b>3 públicos personalizados creados</b> en la cuenta publicitaria <span class="id">1380752262185261</span> (portfolio Portofino). Todos "Completando", tamaño &lt;1,000 — se llenan solos conforme llega tráfico.</p>
+    <p class="nota">· <b>Visitantes web 30d</b> — pixel portofino-web, todos los visitantes, retención 30d <span class="id">ID 52548414473562</span><br>
+    · <b>Interactuaron FB 90d</b> — página Portofino Granitos y Mármoles, interacción con la página, 90d <span class="id">ID 52548414558962</span><br>
+    · <b>Interactuaron IG 90d</b> — perfil @portofino.granitosymarmoles, interacción con la cuenta profesional, 90d <span class="id">ID 52548414638762</span></p>
+    <img class="evi" src="evi01.png" alt="Creación del público Interactuaron FB 90d">
+    <img class="evi" src="evi02.png" alt="Creación del público Interactuaron IG 90d">
+    <img class="evi" src="evi03.png" alt="Panel de públicos con los tres públicos creados">
+  </div></div>
+
+  <div class="item hecho"><span class="ico">✓</span><div>
+    <p><b>Medición de historias de Facebook activada.</b> En la bandeja de entrada se aceptó archivar estadísticas de historias de FB — cubre el hueco donde solo IG reportaba espectadores de historias (39/38).</p>
+  </div></div>
+
+  <div class="item hecho"><span class="ico">✓</span><div>
+    <p><b>FAQs de automatización verificadas en WhatsApp.</b> Las 4 preguntas frecuentes (incluida "¿Hacen envíos?" → no manejamos envíos, recolección en sucursal; y "¿Dónde están?" con los 4 teléfonos) tienen el canal WhatsApp habilitado.</p>
+  </div></div>
+
+  <div class="item hecho"><span class="ico">✓</span><div>
+    <p><b>Conocimiento del Business Agent actualizado.</b> En la app WhatsApp Business (Configuración → Herramientas para la empresa → IA) se pegó el párrafo canónico: sucursales con teléfonos, "no manejamos envíos", horario L-V 8:30–17:00 / sáb 8:30–14:00, cotizador con precios a cotización. Corrige al bot que ofrecía envíos y no daba el teléfono de Tuxtla tras el handoff.</p>
+  </div></div>
+
+  <h2>Días previos — diciembre 2026</h2>
+
+  <div class="item hecho"><span class="ico">✓</span><div>
+    <p><b>Conversiones personalizadas del pixel creadas</b> en Events Manager: <b>Cotización enviada</b> (regla: evento Lead con canal=panel) y <b>Clic a WhatsApp</b> (regla: evento Contact con canal=whatsapp). Son la medición real del negocio — distinta de la tarjeta "Conversiones" del panel de contenido.</p>
+  </div></div>
+
+  <div class="item hecho"><span class="ico">✓</span><div>
+    <p><b>Pixel portofino-web centralizado.</b> Dataset <span class="id">1894573585321138</span> bajo el portfolio comercial Portofino; cuenta publicitaria <span class="id">1380752262185261</span> dentro del mismo portfolio; lista de correos autorizados para ver datos del pixel.</p>
+  </div></div>
+
+  <div class="item hecho"><span class="ico">✓</span><div>
+    <p><b>waWebhook desplegado.</b> <code>firebase deploy --only functions</code> — el webhook del número de prueba de Cloud API <span class="id">PHONE_NUMBER_ID 1434575116411638</span> quedó con el horario correcto del negocio.</p>
+  </div></div>
+
+  <h2>Pendientes de configuración (fuera del código)</h2>
+
+  <div class="item pend"><span class="ico">◷</span><div>
+    <p><b>Borrar en Dropbox</b> las carpetas vacías <code>DEKTON BY COSENTINO</code> y <code>ECLOS BY COSENTINO</code> — el sync nocturno las regenera en <code>imagenes.js</code> mientras existan.</p>
+  </div></div>
+
+  <div class="item pend"><span class="ico">◷</span><div>
+    <p><b>Mandato del equipo Portofino:</b> fotos faltantes de productos en Dropbox, ficha de Google Maps (cuenta vi…@gmail.com), dirección física del distribuidor en Tuxtla, fusión de la página duplicada de Veracruz, razón social para el aviso de privacidad, 2FA en el portfolio.</p>
+  </div></div>
+
+  <div class="item pend"><span class="ico">◷</span><div>
+    <p><b>Verificar tag de IA en pubfb.</b> Si "✦ Generar con IA" no responde, revisar el indicador arriba a la derecha: <code>IA: Gemini</code> (key bien, esperar) vs <code>sin Gemini</code> (posible restricción de referrer en la key <code>portoai</code>).</p>
+  </div></div>
+
+  <div class="item pend"><span class="ico">◷</span><div>
+    <p><b>Público similar (lookalike)</b> cuando las fuentes pasen de ~100 personas — hoy los 3 públicos están completando. Fuente candidata: la lista de cotizaciones o Visitantes web.</p>
+  </div></div>
+
+</main>
+
+<footer>PORTOFINO · herramienta interna · actualizado 2 dic 2026</footer>
+
+</body>
+</html>
