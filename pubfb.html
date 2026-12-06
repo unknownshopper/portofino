@@ -215,14 +215,15 @@ let model = null;
 
 // ── selector único de material — alimenta promoción y producto ──
 const PRODS = PORTOFINO_DATA.flatMap(r =>
-  r.proyectos.map(p => ({ nombre:p.nombre, rubro:r.rubro, slug:r.slug, fotos:p.fotos })));
+  r.proyectos.map(p => ({ nombre:p.nombre, rubro:r.rubro, slug:r.slug, fotos:p.fotos, nuevo:p.nuevo })));
 const slugTxt = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const prodSel = document.getElementById('prodSel');
 const prodQ = document.getElementById('prodQ');
 const norm = s => (s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const nuevoTag = p => p.nuevo ? '🆕 ' : '';
 PRODS.forEach((p,i)=>{
   const o = document.createElement('option');
-  o.value = i; o.textContent = `${p.nombre} — ${p.rubro}`;
+  o.value = i; o.textContent = `${nuevoTag(p)}${p.nombre} — ${p.rubro}`;
   prodSel.appendChild(o);
 });
 
@@ -244,10 +245,11 @@ function unmarkPub(p){
 function fillProdSel(keep){
   const m = pubMap(), q = norm(prodQ.value), prev = +prodSel.value;
   prodSel.innerHTML = '';
-  PRODS.forEach((p,i)=>{
+  const orden = PRODS.map((p,i)=>({p,i})).sort((a,b)=>(b.p.nuevo?1:0)-(a.p.nuevo?1:0));
+  orden.forEach(({p,i})=>{
     if (q && !norm(`${p.nombre} ${p.rubro}`).includes(q)) return;
     const o = document.createElement('option');
-    o.value = i; o.textContent = `${pubTag(p,m)}${p.nombre} — ${p.rubro}`;
+    o.value = i; o.textContent = `${nuevoTag(p)}${pubTag(p,m)}${p.nombre} — ${p.rubro}`;
     prodSel.appendChild(o);
   });
   if (keep && [...prodSel.options].some(o=>+o.value===prev)) prodSel.value = String(prev);
@@ -1115,6 +1117,10 @@ async function genCapIA(prompt){
   btn.disabled = true; btn.style.opacity = '.55'; btn.textContent = '✦ Generando…';
   tag.textContent = 'IA: generando…';
   try {
+    if (!GEMINI_ON()){
+      const k = prompt('Pega tu llave de Gemini — se guarda solo en este navegador, nunca en el código:');
+      if (k && k.trim()){ localStorage.setItem('portofino_gemini_key', k.trim()); detectOllama(); }
+    }
     let txt = await gemini(prompt), via = 'Gemini';
     if (!txt && model){
       try{
@@ -1127,9 +1133,12 @@ async function genCapIA(prompt){
       }catch(e){}
     }
     if (txt){ setCap(txt.replace(/\*\*/g,'')); tag.className='ollama on'; tag.textContent='IA: '+via; }
-    else { tag.className='ollama off'; tag.textContent='IA: sin respuesta — usa Plantilla'; }
+    else { tag.className='ollama off'; tag.textContent='IA: sin respuesta — usa Plantilla';
+           btn.textContent = '⚠ sin IA — usa Plantilla';
+           setTimeout(()=>{ btn.textContent='✦ Generar con IA'; }, 3000); }
   } finally {
-    btn.disabled = false; btn.style.opacity = ''; btn.textContent = '✦ Generar con IA';
+    btn.disabled = false; btn.style.opacity = '';
+    setTimeout(()=>{ if (!btn.disabled) btn.textContent='✦ Generar con IA'; }, 3050);
   }
 }
 
@@ -1137,8 +1146,8 @@ const PROMPT_BASE = `Escribe el caption de UNA publicación de Facebook para Por
 
 async function detectOllama(){
   const tag = document.getElementById('ollamaTag');
-  tag.className = GEMINI_ON ? 'ollama on' : 'ollama off';
-  tag.textContent = GEMINI_ON ? 'IA: Gemini' : 'IA: sin Gemini';
+  tag.className = GEMINI_ON() ? 'ollama on' : 'ollama off';
+  tag.textContent = GEMINI_ON() ? 'IA: Gemini' : 'IA: sin Gemini';
   try{
     const j = await (await fetch(OLLAMA+'/api/tags')).json();
     const names = j.models.map(m=>m.name);

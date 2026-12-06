@@ -348,6 +348,7 @@ const PORTOFINO_DATA = [
    },
    {
     "nombre": "MASCARELO",
+    "nuevo": true,
     "fotos": [
      "img/thumbs/granitos-28.webp",
      "img/thumbs/granitos-29.webp",

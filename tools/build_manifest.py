@@ -147,6 +147,29 @@ def load_muestras():
     return out
 
 
+def load_prev_prods():
+    """Del imagenes.js actual: (productos reales, productos marcados nuevo) como sets de (slug, nombre)."""
+    mf = ROOT / 'imagenes.js'
+    if not mf.exists():
+        return set(), set()
+    m = re.search(r'PORTOFINO_DATA\s*=\s*(\[.*\])\s*;', mf.read_text(), re.S)
+    if not m:
+        return set(), set()
+    try:
+        data = json.loads(m.group(1))
+    except json.JSONDecodeError:
+        return set(), set()
+    todos, nuevos = set(), set()
+    for r in data:
+        for p in r.get('proyectos', []):
+            if p.get('muestra'):
+                continue
+            todos.add((r['slug'], p['nombre']))
+            if p.get('nuevo'):
+                nuevos.add((r['slug'], p['nombre']))
+    return todos, nuevos
+
+
 def bump_version():
     v = 1
     idx = ROOT / 'index.html'
@@ -234,6 +257,20 @@ def main():
     for s, pool in muestras.items():
         data.append({'rubro': pool['rubro'], 'slug': s, 'proyectos': pool['proyectos'], 'varios': []})
         report.append(f'  + {s}: sin carpeta real — muestras conservadas')
+
+    # ── badge "nuevo": el último lote agregado lo conserva hasta que llegue otro ──
+    prev_all, prev_nuevo = load_prev_prods()
+    nuevos = [p for r in data for p in r['proyectos']
+              if not p.get('muestra') and (r['slug'], p['nombre']) not in prev_all]
+    if nuevos:
+        for p in nuevos:
+            p['nuevo'] = True
+            report.append(f'  ★ NUEVO: {p["nombre"]}')
+    else:
+        for r in data:
+            for p in r['proyectos']:
+                if (r['slug'], p['nombre']) in prev_nuevo:
+                    p['nuevo'] = True
 
     out = ROOT / 'imagenes.js'
     js = ('// GENERADO por tools/build_manifest.py — no editar a mano\n'

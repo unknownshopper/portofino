@@ -12,21 +12,24 @@ const FIREBASE_CONFIG = {
 // Gemini — clave de AI Studio RESTRINGIDA por HTTP referrer al dominio del sitio
 // (aistudio.google.com → Get API key → en Google Cloud agregar restricción de referrer:
 //  *.github.io/* · portofino.com.mx/* · localhost:*/*)
-const GEMINI_KEY = 'AQ.Ab8RN6JMtg21UyLRH0576DGGuSd_hQDk9Uv6rEABd5dCZ1XmEQ';
+// La llave NUNCA va en el repo: una hardcodeada aquí se filtró a bots de scraping
+// y Google suspendió el proyecto por abuso (dic-2026). Vive en localStorage del
+// navegador que la usa — pubfb la pide una vez con prompt() y la guarda ahí.
+const geminiKey = () => (localStorage.getItem('portofino_gemini_key') || '').trim();
 // las keys nuevas solo acceden a modelos 3.x; 3-flash = calidad, *-latest = respaldo
 // (los "preview" saturan con 503 — flash-lite-latest es el fallback verificado)
 const GEMINI_MODEL = 'gemini-3-flash-preview';
 const GEMINI_MODEL_B = 'gemini-flash-lite-latest';
-const GEMINI_ON = !!GEMINI_KEY;
+const GEMINI_ON = () => !!geminiKey();
 
 async function gemini(prompt) {
-  if (!GEMINI_ON) return null;
+  if (!GEMINI_ON()) return null;
   for (const model of [GEMINI_MODEL, GEMINI_MODEL_B]) {
     const ctl = new AbortController();
     const to = setTimeout(() => ctl.abort(), 30000); // fetch no tiene timeout — sin esto la UI cuelga
     try {
       const r = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${GEMINI_KEY}`,
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${geminiKey()}`,
         { method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }],
             // los modelos 3.x gastan tokens en "pensar" — van dentro del límite de salida
