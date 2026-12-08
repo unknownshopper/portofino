@@ -7,3 +7,4 @@ prods/
 dropbox-link.txt
 node_modules/
 .portodocxs/
+tools/__pycache__/
