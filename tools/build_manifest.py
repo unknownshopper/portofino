@@ -49,6 +49,13 @@ FOTO_DIRS = ('fotografías', 'fotografias', 'fotos', 'photos', 'imagenes', 'imá
 # clave: slug del nombre de carpeta — ej. "The Ultracompact Surface" → 'the-ultracompact-surface'
 PRODUCTO_SKIP = {'the-ultracompact-surface'}
 
+# rol por sufijo de archivo: "Mascarelo S.jpg" → slab · "… P1/Z/C" → proyecto · otra cosa → '?'
+# (las '?' quedan fuera de las series de pubfb — típicamente capturas de WhatsApp tipo PHOTO-…)
+_FOTO_ROL = re.compile(r'(?:^|[\s_-])([PSZC])\d*$', re.I)
+def foto_rol(path):
+    m = _FOTO_ROL.search(path.stem)
+    return 's' if m and m.group(1).upper() == 'S' else ('p' if m else '?')
+
 
 def slug(s: str) -> str:
     s = unicodedata.normalize('NFKD', s).encode('ascii', 'ignore').decode()
@@ -230,7 +237,11 @@ def main():
                     resize(ph, ROOT / thumb)
                 fotos.append(thumb)
                 i += 1
-            prod = {'nombre': prod_dir.name.strip().upper(), 'fotos': fotos, 'thumb': fotos[0]}
+            roles = [foto_rol(ph) for ph in fotos_src]
+            for ph, rol in zip(fotos_src, roles):
+                if rol == '?':
+                    report.append(f'  ? {rubro}/{prod_dir.name}/{ph.name}: sin rol P/S — fuera de las series')
+            prod = {'nombre': prod_dir.name.strip().upper(), 'fotos': fotos, 'roles': roles, 'thumb': fotos[0]}
             desc = read_desc(prod_dir)
             if desc:
                 prod['desc'] = desc

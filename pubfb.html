@@ -215,7 +215,7 @@ let model = null;
 
 // ── selector único de material — alimenta promoción y producto ──
 const PRODS = PORTOFINO_DATA.flatMap(r =>
-  r.proyectos.map(p => ({ nombre:p.nombre, rubro:r.rubro, slug:r.slug, fotos:p.fotos, nuevo:p.nuevo })));
+  r.proyectos.map(p => ({ nombre:p.nombre, rubro:r.rubro, slug:r.slug, fotos:p.fotos, roles:p.roles, nuevo:p.nuevo })));
 const slugTxt = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const prodSel = document.getElementById('prodSel');
 const prodQ = document.getElementById('prodQ');
@@ -298,7 +298,17 @@ function pintarZoom(){
 
 // ── selector de fotos — rol por miniatura: PROY (la primera, ★, sale en la imagen) · SLAB · fuera ──
 let selProy = new Set(), selSlab = new Set();
-const resetSel = p => { selProy = new Set(p.fotos.map((f,i)=>i).slice(0,-1)); selSlab = new Set([p.fotos.length-1]); };
+const resetSel = p => {
+  if (p.roles && p.roles.length === p.fotos.length){
+    // roles del manifest (sufijo del archivo): p→proy, s→slab, ?→fuera
+    selProy = new Set(); selSlab = new Set();
+    p.roles.forEach((r,i)=>{ if (r==='p') selProy.add(i); else if (r==='s') selSlab.add(i); });
+    if (!selSlab.size && p.fotos.length) selSlab.add(p.fotos.length-1); // si no hay S marcada, la última
+    if (!selProy.size && p.fotos.length) selProy.add(0);               // y al menos un proyecto
+  } else {
+    selProy = new Set(p.fotos.map((f,i)=>i).slice(0,-1)); selSlab = new Set([p.fotos.length-1]);
+  }
+};
 const iProy = p => p._proy ?? Math.min([...selProy].sort((a,b)=>a-b).find(i=>i<p.fotos.length) ?? 0, p.fotos.length-1);
 const iSlab = p => p._slab ?? ([...selSlab].sort((a,b)=>a-b).find(i=>i<p.fotos.length) ?? -1);
 const proyDe = p => p.fotos[iProy(p)];
@@ -441,13 +451,15 @@ async function renderCardT2(p, zoom){
   x.shadowBlur = 0; x.shadowOffsetY = 0;
 
   // foto de proyecto ancha — domina la mitad inferior, subida para dar aire al logo
-  const proj = await loadImg(proyDe(p));
-  const pw = 952, ph = 560, px = 64, py = 1080 - 200 - ph;
-  x.fillStyle = 'rgba(0,0,0,.4)';
-  x.beginPath();
-  if (x.roundRect) x.roundRect(px+10, py+14, pw, ph, 18); else x.rect(px+10, py+14, pw, ph);
-  x.fill();
-  cover(x, proj, px, py, pw, ph, 16);
+  if (haySlab(p)){
+    const proj = await loadImg(proyDe(p));
+    const pw = 952, ph = 560, px = 64, py = 1080 - 200 - ph;
+    x.fillStyle = 'rgba(0,0,0,.4)';
+    x.beginPath();
+    if (x.roundRect) x.roundRect(px+10, py+14, pw, ph, 18); else x.rect(px+10, py+14, pw, ph);
+    x.fill();
+    cover(x, proj, px, py, pw, ph, 16);
+  }
 
   const lg = logoImg.w;
   if (lg.complete && lg.naturalWidth){
@@ -1223,7 +1235,10 @@ const labVars = p => {
   slabs.forEach(s => {
     // T5 no usa foto de proyecto — una por slab basta; sin proyectos, el slab sola
     if (tpl === '5' || !proys.length) vars.push({...p, fotos:[p.fotos[s]], _proy:0, _slab:0});
-    else proys.forEach(j => vars.push({...p, fotos:[p.fotos[j], p.fotos[s]], _proy:0, _slab:1}));
+    else {
+      proys.forEach(j => vars.push({...p, fotos:[p.fotos[j], p.fotos[s]], _proy:0, _slab:1}));
+      vars.push({...p, fotos:[p.fotos[s]], _proy:0, _slab:0}); // la lámina pura cierra la serie
+    }
   });
   return { vars, nSlab: slabs.length, nProy: proys.length };
 };
@@ -1262,31 +1277,46 @@ async function previewLab(){
   const tpl = document.getElementById('prTpl').value;
   pintarLabPick();
   const { vars, nSlab, nProy } = labVars(p);
+  const solo = (tpl !== '5' && nProy) ? nSlab : 0;
   document.getElementById('labInfo').textContent = !vars.length
     ? 'marca al menos una lámina' : vars.length > 1
-    ? `${nSlab} slab × ${nProy} proyecto${nProy!==1?'s':''} = ${vars.length} imágenes` : '1 imagen — sin serie';
+    ? `${nSlab} slab × ${nProy} proyecto${nProy!==1?'s':''}${solo ? ` + ${solo} lámina pura` : ''} = ${vars.length} imágenes` : '1 imagen — sin serie';
   const t = ++labToken;
   const box = document.getElementById('labPrev'); box.innerHTML = '';
   const boxS = document.getElementById('labPrevS'); boxS.innerHTML = '';
   labCanvas = []; labStoryCanvas = [];
-  for (const v of vars){
+  for (const [i, v] of vars.entries()){
     const c = await renderCard(v, tpl);
     if (t !== labToken) return;
     labCanvas.push(c);
     const im = document.createElement('img');
     im.src = c.toDataURL('image/png');
-    im.style.cssText = 'width:150px;border:1px solid rgba(22,24,26,.12);border-radius:8px';
+    im.title = 'clic: descargar esta imagen';
+    im.style.cssText = 'width:150px;border:1px solid rgba(22,24,26,.12);border-radius:8px;cursor:pointer';
+    im.onclick = ()=>{
+      if (!confirm(`Descargar imagen ${i+1} de ${vars.length}?`)) return;
+      const a = document.createElement('a');
+      a.download = `portofino-lab-${slugTxt(p.nombre)}-${String(i+1).padStart(2,'0')}.png`;
+      a.href = c.toDataURL('image/png'); a.click();
+    };
     box.appendChild(im);
   }
   // historias en segundo plano — no bloquean la tira de posts
   (async()=>{
-    for (const v of vars){
+    for (const [i, v] of vars.entries()){
       const c = await renderCardStory(v, tpl);
       if (t !== labToken) return;
       labStoryCanvas.push(c);
       const im = document.createElement('img');
       im.src = c.toDataURL('image/png');
-      im.style.cssText = 'width:85px;border:1px solid rgba(22,24,26,.12);border-radius:8px';
+      im.title = 'clic: descargar esta historia';
+      im.style.cssText = 'width:85px;border:1px solid rgba(22,24,26,.12);border-radius:8px;cursor:pointer';
+      im.onclick = ()=>{
+        if (!confirm(`Descargar historia ${i+1} de ${vars.length}?`)) return;
+        const a = document.createElement('a');
+        a.download = `portofino-lab-historia-${slugTxt(p.nombre)}-${String(i+1).padStart(2,'0')}.png`;
+        a.href = c.toDataURL('image/png'); a.click();
+      };
       boxS.appendChild(im);
     }
   })();
