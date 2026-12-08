@@ -11,6 +11,10 @@ const PORTOFINO_DATA = [
      "img/thumbs/cuarcitas-0.webp",
      "img/thumbs/cuarcitas-1.webp"
     ],
+    "roles": [
+     "p",
+     "s"
+    ],
     "thumb": "img/thumbs/cuarcitas-0.webp"
    },
    {
@@ -19,6 +23,10 @@ const PORTOFINO_DATA = [
      "img/thumbs/cuarcitas-2.webp",
      "img/thumbs/cuarcitas-3.webp"
     ],
+    "roles": [
+     "p",
+     "s"
+    ],
     "thumb": "img/thumbs/cuarcitas-2.webp"
    },
    {
@@ -26,6 +34,10 @@ const PORTOFINO_DATA = [
     "fotos": [
      "img/thumbs/cuarcitas-4.webp",
      "img/thumbs/cuarcitas-5.webp"
+    ],
+    "roles": [
+     "p",
+     "s"
     ],
     "thumb": "img/thumbs/cuarcitas-4.webp"
    },
@@ -36,6 +48,11 @@ const PORTOFINO_DATA = [
      "img/thumbs/cuarcitas-7.webp",
      "img/thumbs/cuarcitas-8.webp"
     ],
+    "roles": [
+     "p",
+     "p",
+     "s"
+    ],
     "thumb": "img/thumbs/cuarcitas-6.webp"
    },
    {
@@ -43,6 +60,10 @@ const PORTOFINO_DATA = [
     "fotos": [
      "img/thumbs/cuarcitas-9.webp",
      "img/thumbs/cuarcitas-10.webp"
+    ],
+    "roles": [
+     "p",
+     "s"
     ],
     "thumb": "img/thumbs/cuarcitas-9.webp"
    },
@@ -52,6 +73,10 @@ const PORTOFINO_DATA = [
      "img/thumbs/cuarcitas-11.webp",
      "img/thumbs/cuarcitas-12.webp"
     ],
+    "roles": [
+     "p",
+     "s"
+    ],
     "thumb": "img/thumbs/cuarcitas-11.webp"
    },
    {
@@ -59,6 +84,10 @@ const PORTOFINO_DATA = [
     "fotos": [
      "img/thumbs/cuarcitas-13.webp",
      "img/thumbs/cuarcitas-14.webp"
+    ],
+    "roles": [
+     "p",
+     "s"
     ],
     "thumb": "img/thumbs/cuarcitas-13.webp"
    },
@@ -68,6 +97,10 @@ const PORTOFINO_DATA = [
      "img/thumbs/cuarcitas-15.webp",
      "img/thumbs/cuarcitas-16.webp"
     ],
+    "roles": [
+     "p",
+     "s"
+    ],
     "thumb": "img/thumbs/cuarcitas-15.webp"
    },
    {
@@ -75,6 +108,10 @@ const PORTOFINO_DATA = [
     "fotos": [
      "img/thumbs/cuarcitas-17.webp",
      "img/thumbs/cuarcitas-18.webp"
+    ],
+    "roles": [
+     "p",
+     "s"
     ],
     "thumb": "img/thumbs/cuarcitas-17.webp"
    },
@@ -84,6 +121,10 @@ const PORTOFINO_DATA = [
      "img/thumbs/cuarcitas-19.webp",
      "img/thumbs/cuarcitas-20.webp"
     ],
+    "roles": [
+     "p",
+     "s"
+    ],
     "thumb": "img/thumbs/cuarcitas-19.webp"
    },
    {
@@ -92,6 +133,10 @@ const PORTOFINO_DATA = [
      "img/thumbs/cuarcitas-21.webp",
      "img/thumbs/cuarcitas-22.webp"
     ],
+    "roles": [
+     "p",
+     "s"
+    ],
     "thumb": "img/thumbs/cuarcitas-21.webp"
    },
    {
@@ -99,6 +144,10 @@ const PORTOFINO_DATA = [
     "fotos": [
      "img/thumbs/cuarcitas-23.webp",
      "img/thumbs/cuarcitas-24.webp"
+    ],
+    "roles": [
+     "p",
+     "s"
     ],
     "thumb": "img/thumbs/cuarcitas-23.webp"
    },
@@ -109,6 +158,11 @@ const PORTOFINO_DATA = [
      "img/thumbs/cuarcitas-26.webp",
      "img/thumbs/cuarcitas-27.webp"
     ],
+    "roles": [
+     "?",
+     "?",
+     "s"
+    ],
     "thumb": "img/thumbs/cuarcitas-25.webp"
    },
    {
@@ -118,6 +172,11 @@ const PORTOFINO_DATA = [
      "img/thumbs/cuarcitas-29.webp",
      "img/thumbs/cuarcitas-30.webp"
     ],
+    "roles": [
+     "p",
+     "p",
+     "s"
+    ],
     "thumb": "img/thumbs/cuarcitas-28.webp"
    },
    {
@@ -126,6 +185,11 @@ const PORTOFINO_DATA = [
      "img/thumbs/cuarcitas-31.webp",
      "img/thumbs/cuarcitas-32.webp",
      "img/thumbs/cuarcitas-33.webp"
+    ],
+    "roles": [
+     "p",
+     "p",
+     "s"
     ],
     "thumb": "img/thumbs/cuarcitas-31.webp"
    },
@@ -137,6 +201,13 @@ const PORTOFINO_DATA = [
      "img/thumbs/cuarcitas-36.webp",
      "img/thumbs/cuarcitas-37.webp",
      "img/thumbs/cuarcitas-38.webp"
+    ],
+    "roles": [
+     "p",
+     "p",
+     "p",
+     "p",
+     "s"
     ],
     "thumb": "img/thumbs/cuarcitas-34.webp"
    }
@@ -153,6 +224,10 @@ const PORTOFINO_DATA = [
      "img/thumbs/cuarzos-0.webp",
      "img/thumbs/cuarzos-1.webp"
     ],
+    "roles": [
+     "p",
+     "s"
+    ],
     "thumb": "img/thumbs/cuarzos-0.webp"
    },
    {
@@ -161,6 +236,10 @@ const PORTOFINO_DATA = [
      "img/thumbs/cuarzos-2.webp",
      "img/thumbs/cuarzos-3.webp"
     ],
+    "roles": [
+     "p",
+     "s"
+    ],
     "thumb": "img/thumbs/cuarzos-2.webp"
    },
    {
@@ -168,6 +247,10 @@ const PORTOFINO_DATA = [
     "fotos": [
      "img/thumbs/cuarzos-4.webp",
      "img/thumbs/cuarzos-5.webp"
+    ],
+    "roles": [
+     "p",
+     "s"
     ],
     "thumb": "img/thumbs/cuarzos-4.webp"
    }
@@ -246,6 +329,10 @@ const PORTOFINO_DATA = [
      "img/thumbs/granitos-0.webp",
      "img/thumbs/granitos-1.webp"
     ],
+    "roles": [
+     "p",
+     "s"
+    ],
     "thumb": "img/thumbs/granitos-0.webp"
    },
    {
@@ -253,6 +340,10 @@ const PORTOFINO_DATA = [
     "fotos": [
      "img/thumbs/granitos-2.webp",
      "img/thumbs/granitos-3.webp"
+    ],
+    "roles": [
+     "p",
+     "p"
     ],
     "thumb": "img/thumbs/granitos-2.webp"
    },
@@ -263,6 +354,11 @@ const PORTOFINO_DATA = [
      "img/thumbs/granitos-5.webp",
      "img/thumbs/granitos-6.webp"
     ],
+    "roles": [
+     "p",
+     "p",
+     "s"
+    ],
     "thumb": "img/thumbs/granitos-4.webp"
    },
    {
@@ -270,6 +366,10 @@ const PORTOFINO_DATA = [
     "fotos": [
      "img/thumbs/granitos-7.webp",
      "img/thumbs/granitos-8.webp"
+    ],
+    "roles": [
+     "p",
+     "s"
     ],
     "thumb": "img/thumbs/granitos-7.webp"
    },
@@ -279,6 +379,10 @@ const PORTOFINO_DATA = [
      "img/thumbs/granitos-9.webp",
      "img/thumbs/granitos-10.webp"
     ],
+    "roles": [
+     "p",
+     "p"
+    ],
     "thumb": "img/thumbs/granitos-9.webp"
    },
    {
@@ -287,6 +391,10 @@ const PORTOFINO_DATA = [
      "img/thumbs/granitos-11.webp",
      "img/thumbs/granitos-12.webp"
     ],
+    "roles": [
+     "p",
+     "p"
+    ],
     "thumb": "img/thumbs/granitos-11.webp"
    },
    {
@@ -294,6 +402,10 @@ const PORTOFINO_DATA = [
     "fotos": [
      "img/thumbs/granitos-13.webp",
      "img/thumbs/granitos-14.webp"
+    ],
+    "roles": [
+     "p",
+     "s"
     ],
     "thumb": "img/thumbs/granitos-13.webp"
    },
@@ -304,6 +416,11 @@ const PORTOFINO_DATA = [
      "img/thumbs/granitos-16.webp",
      "img/thumbs/granitos-17.webp"
     ],
+    "roles": [
+     "p",
+     "p",
+     "s"
+    ],
     "thumb": "img/thumbs/granitos-15.webp"
    },
    {
@@ -311,6 +428,10 @@ const PORTOFINO_DATA = [
     "fotos": [
      "img/thumbs/granitos-18.webp",
      "img/thumbs/granitos-19.webp"
+    ],
+    "roles": [
+     "p",
+     "p"
     ],
     "thumb": "img/thumbs/granitos-18.webp"
    },
@@ -320,6 +441,10 @@ const PORTOFINO_DATA = [
      "img/thumbs/granitos-20.webp",
      "img/thumbs/granitos-21.webp"
     ],
+    "roles": [
+     "p",
+     "p"
+    ],
     "thumb": "img/thumbs/granitos-20.webp"
    },
    {
@@ -327,6 +452,10 @@ const PORTOFINO_DATA = [
     "fotos": [
      "img/thumbs/granitos-22.webp",
      "img/thumbs/granitos-23.webp"
+    ],
+    "roles": [
+     "p",
+     "s"
     ],
     "thumb": "img/thumbs/granitos-22.webp"
    },
@@ -336,6 +465,10 @@ const PORTOFINO_DATA = [
      "img/thumbs/granitos-24.webp",
      "img/thumbs/granitos-25.webp"
     ],
+    "roles": [
+     "p",
+     "p"
+    ],
     "thumb": "img/thumbs/granitos-24.webp"
    },
    {
@@ -343,6 +476,10 @@ const PORTOFINO_DATA = [
     "fotos": [
      "img/thumbs/granitos-26.webp",
      "img/thumbs/granitos-27.webp"
+    ],
+    "roles": [
+     "p",
+     "?"
     ],
     "thumb": "img/thumbs/granitos-26.webp"
    },
@@ -356,6 +493,15 @@ const PORTOFINO_DATA = [
      "img/thumbs/granitos-32.webp",
      "img/thumbs/granitos-33.webp",
      "img/thumbs/granitos-34.webp"
+    ],
+    "roles": [
+     "p",
+     "p",
+     "p",
+     "p",
+     "?",
+     "?",
+     "s"
     ],
     "thumb": "img/thumbs/granitos-28.webp",
     "nuevo": true
@@ -376,6 +522,13 @@ const PORTOFINO_DATA = [
      "img/thumbs/marmoles-3.webp",
      "img/thumbs/marmoles-4.webp"
     ],
+    "roles": [
+     "p",
+     "p",
+     "p",
+     "p",
+     "s"
+    ],
     "thumb": "img/thumbs/marmoles-0.webp"
    }
   ],
@@ -391,6 +544,10 @@ const PORTOFINO_DATA = [
      "img/thumbs/productos-profesionales-0.webp",
      "img/thumbs/productos-profesionales-1.webp"
     ],
+    "roles": [
+     "?",
+     "?"
+    ],
     "thumb": "img/thumbs/productos-profesionales-0.webp"
    },
    {
@@ -398,6 +555,10 @@ const PORTOFINO_DATA = [
     "fotos": [
      "img/thumbs/productos-profesionales-2.webp",
      "img/thumbs/productos-profesionales-3.webp"
+    ],
+    "roles": [
+     "?",
+     "?"
     ],
     "thumb": "img/thumbs/productos-profesionales-2.webp"
    },
@@ -407,6 +568,10 @@ const PORTOFINO_DATA = [
      "img/thumbs/productos-profesionales-4.webp",
      "img/thumbs/productos-profesionales-5.webp"
     ],
+    "roles": [
+     "?",
+     "?"
+    ],
     "thumb": "img/thumbs/productos-profesionales-4.webp"
    },
    {
@@ -414,6 +579,10 @@ const PORTOFINO_DATA = [
     "fotos": [
      "img/thumbs/productos-profesionales-6.webp",
      "img/thumbs/productos-profesionales-7.webp"
+    ],
+    "roles": [
+     "?",
+     "?"
     ],
     "thumb": "img/thumbs/productos-profesionales-6.webp"
    },
@@ -423,6 +592,10 @@ const PORTOFINO_DATA = [
      "img/thumbs/productos-profesionales-8.webp",
      "img/thumbs/productos-profesionales-9.webp"
     ],
+    "roles": [
+     "?",
+     "?"
+    ],
     "thumb": "img/thumbs/productos-profesionales-8.webp"
    },
    {
@@ -430,6 +603,10 @@ const PORTOFINO_DATA = [
     "fotos": [
      "img/thumbs/productos-profesionales-10.webp",
      "img/thumbs/productos-profesionales-11.webp"
+    ],
+    "roles": [
+     "?",
+     "?"
     ],
     "thumb": "img/thumbs/productos-profesionales-10.webp"
    },
@@ -439,6 +616,10 @@ const PORTOFINO_DATA = [
      "img/thumbs/productos-profesionales-12.webp",
      "img/thumbs/productos-profesionales-13.webp"
     ],
+    "roles": [
+     "?",
+     "?"
+    ],
     "thumb": "img/thumbs/productos-profesionales-12.webp"
    },
    {
@@ -446,6 +627,10 @@ const PORTOFINO_DATA = [
     "fotos": [
      "img/thumbs/productos-profesionales-14.webp",
      "img/thumbs/productos-profesionales-15.webp"
+    ],
+    "roles": [
+     "?",
+     "?"
     ],
     "thumb": "img/thumbs/productos-profesionales-14.webp"
    },
@@ -455,6 +640,10 @@ const PORTOFINO_DATA = [
      "img/thumbs/productos-profesionales-16.webp",
      "img/thumbs/productos-profesionales-17.webp"
     ],
+    "roles": [
+     "?",
+     "?"
+    ],
     "thumb": "img/thumbs/productos-profesionales-16.webp"
    },
    {
@@ -462,6 +651,10 @@ const PORTOFINO_DATA = [
     "fotos": [
      "img/thumbs/productos-profesionales-18.webp",
      "img/thumbs/productos-profesionales-19.webp"
+    ],
+    "roles": [
+     "?",
+     "?"
     ],
     "thumb": "img/thumbs/productos-profesionales-18.webp"
    },
@@ -471,12 +664,19 @@ const PORTOFINO_DATA = [
      "img/thumbs/productos-profesionales-20.webp",
      "img/thumbs/productos-profesionales-21.webp"
     ],
+    "roles": [
+     "?",
+     "?"
+    ],
     "thumb": "img/thumbs/productos-profesionales-20.webp"
    },
    {
     "nombre": "SILESPAD",
     "fotos": [
      "img/thumbs/productos-profesionales-22.webp"
+    ],
+    "roles": [
+     "?"
     ],
     "thumb": "img/thumbs/productos-profesionales-22.webp"
    },
@@ -486,6 +686,10 @@ const PORTOFINO_DATA = [
      "img/thumbs/productos-profesionales-23.webp",
      "img/thumbs/productos-profesionales-24.webp"
     ],
+    "roles": [
+     "?",
+     "?"
+    ],
     "thumb": "img/thumbs/productos-profesionales-23.webp"
    },
    {
@@ -493,6 +697,10 @@ const PORTOFINO_DATA = [
     "fotos": [
      "img/thumbs/productos-profesionales-25.webp",
      "img/thumbs/productos-profesionales-26.webp"
+    ],
+    "roles": [
+     "?",
+     "?"
     ],
     "thumb": "img/thumbs/productos-profesionales-25.webp"
    }
@@ -509,6 +717,10 @@ const PORTOFINO_DATA = [
      "img/thumbs/sinterizados-0.webp",
      "img/thumbs/sinterizados-1.webp"
     ],
+    "roles": [
+     "p",
+     "s"
+    ],
     "thumb": "img/thumbs/sinterizados-0.webp"
    },
    {
@@ -516,6 +728,10 @@ const PORTOFINO_DATA = [
     "fotos": [
      "img/thumbs/sinterizados-2.webp",
      "img/thumbs/sinterizados-3.webp"
+    ],
+    "roles": [
+     "p",
+     "s"
     ],
     "thumb": "img/thumbs/sinterizados-2.webp"
    },
@@ -525,6 +741,10 @@ const PORTOFINO_DATA = [
      "img/thumbs/sinterizados-4.webp",
      "img/thumbs/sinterizados-5.webp"
     ],
+    "roles": [
+     "p",
+     "s"
+    ],
     "thumb": "img/thumbs/sinterizados-4.webp"
    },
    {
@@ -532,6 +752,10 @@ const PORTOFINO_DATA = [
     "fotos": [
      "img/thumbs/sinterizados-6.webp",
      "img/thumbs/sinterizados-7.webp"
+    ],
+    "roles": [
+     "p",
+     "s"
     ],
     "thumb": "img/thumbs/sinterizados-6.webp"
    },
@@ -541,6 +765,10 @@ const PORTOFINO_DATA = [
      "img/thumbs/sinterizados-8.webp",
      "img/thumbs/sinterizados-9.webp"
     ],
+    "roles": [
+     "p",
+     "s"
+    ],
     "thumb": "img/thumbs/sinterizados-8.webp"
    },
    {
@@ -548,6 +776,10 @@ const PORTOFINO_DATA = [
     "fotos": [
      "img/thumbs/sinterizados-10.webp",
      "img/thumbs/sinterizados-11.webp"
+    ],
+    "roles": [
+     "p",
+     "s"
     ],
     "thumb": "img/thumbs/sinterizados-10.webp"
    },
@@ -557,6 +789,10 @@ const PORTOFINO_DATA = [
      "img/thumbs/sinterizados-12.webp",
      "img/thumbs/sinterizados-13.webp"
     ],
+    "roles": [
+     "p",
+     "?"
+    ],
     "thumb": "img/thumbs/sinterizados-12.webp"
    },
    {
@@ -564,6 +800,10 @@ const PORTOFINO_DATA = [
     "fotos": [
      "img/thumbs/sinterizados-14.webp",
      "img/thumbs/sinterizados-15.webp"
+    ],
+    "roles": [
+     "p",
+     "s"
     ],
     "thumb": "img/thumbs/sinterizados-14.webp"
    },
@@ -573,6 +813,10 @@ const PORTOFINO_DATA = [
      "img/thumbs/sinterizados-16.webp",
      "img/thumbs/sinterizados-17.webp"
     ],
+    "roles": [
+     "p",
+     "s"
+    ],
     "thumb": "img/thumbs/sinterizados-16.webp"
    },
    {
@@ -580,6 +824,10 @@ const PORTOFINO_DATA = [
     "fotos": [
      "img/thumbs/sinterizados-18.webp",
      "img/thumbs/sinterizados-19.webp"
+    ],
+    "roles": [
+     "p",
+     "s"
     ],
     "thumb": "img/thumbs/sinterizados-18.webp"
    },
@@ -589,6 +837,10 @@ const PORTOFINO_DATA = [
      "img/thumbs/sinterizados-20.webp",
      "img/thumbs/sinterizados-21.webp"
     ],
+    "roles": [
+     "p",
+     "s"
+    ],
     "thumb": "img/thumbs/sinterizados-20.webp"
    },
    {
@@ -596,6 +848,10 @@ const PORTOFINO_DATA = [
     "fotos": [
      "img/thumbs/sinterizados-22.webp",
      "img/thumbs/sinterizados-23.webp"
+    ],
+    "roles": [
+     "p",
+     "s"
     ],
     "thumb": "img/thumbs/sinterizados-22.webp"
    },
@@ -606,6 +862,11 @@ const PORTOFINO_DATA = [
      "img/thumbs/sinterizados-25.webp",
      "img/thumbs/sinterizados-26.webp"
     ],
+    "roles": [
+     "?",
+     "?",
+     "p"
+    ],
     "thumb": "img/thumbs/sinterizados-24.webp"
    },
    {
@@ -613,6 +874,10 @@ const PORTOFINO_DATA = [
     "fotos": [
      "img/thumbs/sinterizados-27.webp",
      "img/thumbs/sinterizados-28.webp"
+    ],
+    "roles": [
+     "p",
+     "s"
     ],
     "thumb": "img/thumbs/sinterizados-27.webp"
    },
@@ -622,6 +887,10 @@ const PORTOFINO_DATA = [
      "img/thumbs/sinterizados-29.webp",
      "img/thumbs/sinterizados-30.webp"
     ],
+    "roles": [
+     "p",
+     "s"
+    ],
     "thumb": "img/thumbs/sinterizados-29.webp"
    },
    {
@@ -629,6 +898,10 @@ const PORTOFINO_DATA = [
     "fotos": [
      "img/thumbs/sinterizados-31.webp",
      "img/thumbs/sinterizados-32.webp"
+    ],
+    "roles": [
+     "p",
+     "s"
     ],
     "thumb": "img/thumbs/sinterizados-31.webp"
    },
@@ -638,6 +911,10 @@ const PORTOFINO_DATA = [
      "img/thumbs/sinterizados-33.webp",
      "img/thumbs/sinterizados-34.webp"
     ],
+    "roles": [
+     "p",
+     "s"
+    ],
     "thumb": "img/thumbs/sinterizados-33.webp"
    },
    {
@@ -645,6 +922,10 @@ const PORTOFINO_DATA = [
     "fotos": [
      "img/thumbs/sinterizados-35.webp",
      "img/thumbs/sinterizados-36.webp"
+    ],
+    "roles": [
+     "p",
+     "s"
     ],
     "thumb": "img/thumbs/sinterizados-35.webp"
    },
@@ -654,6 +935,10 @@ const PORTOFINO_DATA = [
      "img/thumbs/sinterizados-37.webp",
      "img/thumbs/sinterizados-38.webp"
     ],
+    "roles": [
+     "p",
+     "s"
+    ],
     "thumb": "img/thumbs/sinterizados-37.webp"
    },
    {
@@ -661,6 +946,10 @@ const PORTOFINO_DATA = [
     "fotos": [
      "img/thumbs/sinterizados-39.webp",
      "img/thumbs/sinterizados-40.webp"
+    ],
+    "roles": [
+     "p",
+     "s"
     ],
     "thumb": "img/thumbs/sinterizados-39.webp"
    },
@@ -670,6 +959,10 @@ const PORTOFINO_DATA = [
      "img/thumbs/sinterizados-41.webp",
      "img/thumbs/sinterizados-42.webp"
     ],
+    "roles": [
+     "p",
+     "s"
+    ],
     "thumb": "img/thumbs/sinterizados-41.webp"
    },
    {
@@ -677,6 +970,10 @@ const PORTOFINO_DATA = [
     "fotos": [
      "img/thumbs/sinterizados-43.webp",
      "img/thumbs/sinterizados-44.webp"
+    ],
+    "roles": [
+     "p",
+     "s"
     ],
     "thumb": "img/thumbs/sinterizados-43.webp"
    }
@@ -724,6 +1021,10 @@ const PORTOFINO_DATA = [
      "img/thumbs/travertinos-0.webp",
      "img/thumbs/travertinos-1.webp"
     ],
+    "roles": [
+     "p",
+     "p"
+    ],
     "thumb": "img/thumbs/travertinos-0.webp"
    },
    {
@@ -732,6 +1033,10 @@ const PORTOFINO_DATA = [
      "img/thumbs/travertinos-2.webp",
      "img/thumbs/travertinos-3.webp"
     ],
+    "roles": [
+     "p",
+     "p"
+    ],
     "thumb": "img/thumbs/travertinos-2.webp"
    },
    {
@@ -739,6 +1044,10 @@ const PORTOFINO_DATA = [
     "fotos": [
      "img/thumbs/travertinos-4.webp",
      "img/thumbs/travertinos-5.webp"
+    ],
+    "roles": [
+     "p",
+     "p"
     ],
     "thumb": "img/thumbs/travertinos-4.webp"
    }
